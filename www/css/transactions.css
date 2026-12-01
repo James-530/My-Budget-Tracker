@@ -1,0 +1,132 @@
+/* ===========================================
+   LAGO - Transactions
+   =========================================== */
+
+/* Description cell - single line with ellipsis */
+.description-cell {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===========================================
+   Filters
+   =========================================== */
+.transactions-header {
+  margin-bottom: var(--space-5);
+}
+
+.filter-group {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+@media (max-width: 48rem) {
+  .filter-group {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+}
+
+.filter-group select,
+.filter-group input {
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-family: var(--font-ui);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  min-height: 2.75rem;
+}
+
+@media (max-width: 48rem) {
+  .filter-group select,
+  .filter-group input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.filter-group select {
+  appearance: none;
+  padding-right: 2.75rem;
+  cursor: pointer;
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.1875rem var(--accent-soft);
+}
+
+/* Date input calendar picker icon (WebKit) */
+.filter-group input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(65%);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast), filter var(--transition-fast);
+}
+
+.filter-group input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  filter: invert(100%);
+}
+
+/* Detail Modal Styles */
+.details-content {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.detail-item label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-text);
+  margin-bottom: var(--space-1);
+}
+
+.detail-item p {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: var(--primary-text);
+}
+
+#detail-description {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#detail-amount {
+  font-size: 1.25rem;
+}
+
+/* Transaction type badge */
+.type-badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+}
+
+.type-badge.income {
+  background-color: var(--success-soft);
+  color: var(--text);
+}
+
+.type-badge.expense {
+  background-color: var(--danger-soft);
+  color: white;
+}

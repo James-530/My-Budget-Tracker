@@ -1,0 +1,60 @@
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-chart">
+      <i data-lucide="trending-up" class="logo-icon-main"></i>
+      <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+    </div>
+    <span class="logo-text">LAGO</span>
+  </div>
+  <ul class="sidebar-nav">
+    <li class="nav-section">
+      <span>OVERVIEW</span>
+    </li>
+    <li>
+      <a href="dashboard.html">
+        <i data-lucide="layout-dashboard" class="nav-icon"></i>
+        Dashboard
+      </a>
+    </li>
+    <li class="nav-section">
+      <span>FINANCIAL MANAGEMENT</span>
+    </li>
+    <li>
+      <a href="transactions.html">
+        <i data-lucide="receipt-text" class="nav-icon"></i>
+        Transactions
+      </a>
+    </li>
+    <li>
+      <a href="budgets.html">
+        <i data-lucide="bar-chart-2" class="nav-icon"></i>
+        Budgets
+      </a>
+    </li>
+    <li>
+      <a href="categories.html">
+        <i data-lucide="tags" class="nav-icon"></i>
+        Categories
+      </a>
+    </li>
+    <li class="nav-section">
+      <span>ANALYSIS</span>
+    </li>
+    <li>
+      <a href="reports.html">
+        <i data-lucide="file-bar-chart" class="nav-icon"></i>
+        Reports
+      </a>
+    </li>
+    <li class="nav-section">
+      <span>PREFERENCES</span>
+    </li>
+    <li>
+      <a href="settings.html">
+        <i data-lucide="settings" class="nav-icon"></i>
+        Settings
+      </a>
+    </li>
+  </ul>
+</nav>

@@ -1,188 +1,139 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 # LAGO – Project Instructions
 
 ## 1. Project Overview
 
-LAGO is a personal budget tracking web application designed to help users manage their income, expenses, budgets, and financial activities.
+LAGO is a personal budget tracking web application for managing income, expenses, budgets, and financial activities.
 
-The application should have a clean, modern, responsive interface with a dark navy and gold visual theme.
+**Design:** Clean, modern, responsive interface with a dark navy and gold theme.
 
-### Main Technologies
+**Technologies:**
 
 - HTML5
 - CSS3
-- Vanilla JavaScript
+- Vanilla JavaScript (ES Modules)
 - Chart.js
-- Lucide Icons (via CDN)
-- LocalStorage for initial data persistence
+- Lucide Icons (CDN)
+- LocalStorage
 
-Do not introduce additional frameworks, libraries, or dependencies unless explicitly requested.
-
----
+Do not add frameworks, libraries, or dependencies unless explicitly requested.
 
 ## 2. Development Principles
 
-Follow these principles throughout the project:
+- Write clean, readable, beginner-friendly code.
+- Keep solutions simple. Avoid unnecessary abstractions and complexity.
+- Follow the existing project structure and coding style.
+- Use meaningful names and reusable functions.
+- Avoid duplicated code and unnecessary global variables.
+- Keep HTML, CSS, and JavaScript separate.
+- Preserve existing functionality.
+- Do not modify unrelated files or add unrequested features.
 
-- Write clean, readable, and maintainable code.
-- Keep the implementation beginner-friendly.
-- Prioritize simplicity over unnecessary complexity.
-- Use meaningful variable, function, class, and file names.
-- Avoid overly complicated logic and unnecessary abstractions.
-- Do not write the entire application in one file.
-- Do not combine unrelated functionalities.
-- Reuse existing components and utilities whenever appropriate.
-- Avoid duplicated code.
-- Follow the existing project architecture.
+## 3. CSS Guidelines
 
-The code should be understandable by someone learning HTML, CSS, and JavaScript.
+### Units
 
----
+Use `rem` as the default unit for CSS measurements.
 
-## 3. File Organization
+- Use `rem` for typography, spacing, gaps, sizing, and border radius.
+- Use `%`, `fr`, `vw`, and `vh` when appropriate.
+- Use `min()`, `max()`, and `clamp()` for flexible sizing when useful.
+- Use `min-height: 100dvh` for viewport-based layouts when appropriate.
+- Avoid unnecessary fixed widths and heights.
+- A `1px` border is acceptable when needed.
 
-Keep HTML, CSS, and JavaScript in separate files.
+Reuse existing CSS variables. Do not convert existing values unnecessarily if doing so could break the design.
 
-### HTML
+### Styling
 
-- HTML files should contain application structure and semantic markup.
-- Do not place large CSS styles or JavaScript logic directly inside HTML files.
-- Use external CSS and JavaScript files.
-- Keep page-specific HTML organized in separate files.
+- Keep styles in external CSS files.
+- Use existing color, spacing, and typography variables.
+- Avoid unnecessary inline styles, duplicated rules, and excessive visual effects.
+- Keep component spacing, alignment, and sizing consistent.
+- Use Flexbox and CSS Grid for layouts.
 
-### CSS
+## 4. Project Structure
 
-- Keep styling in external CSS files.
-- Use variables for reusable colors, spacing, typography, and other design values.
-- Separate global styles, layouts, components, and responsive styles when appropriate.
-- Avoid unnecessary inline styles.
-- Avoid duplicating CSS rules across files.
+Follow the existing structure. Create files only when needed.
 
-### JavaScript
-
-- Keep JavaScript in external files.
-- Separate functionalities according to their responsibilities.
-- Do not place all application logic in one large JavaScript file.
-- Use reusable functions for repeated operations.
-- Keep functions focused on a single responsibility.
-- Use ES Modules when appropriate and maintain consistent import/export patterns.
-- Avoid unnecessary global variables.
-
----
-
-## 4. Project Architecture
-
-Current structure (as implemented):
-
+```text
 LAGO/
-│
-├── index.html # Landing page
-│
-├── pages/ # Feature pages
-│ ├── dashboard.html
-│ ├── transactions.html
-│ ├── budgets.html
-│ ├── categories.html
-│ ├── reports.html
-│ └── settings.html
-│
-├── components/ # Shared HTML components
-│ └── sidebar.txt # Sidebar navigation (loaded via fetch)
-│
+├── index.html
+├── pages/
+│   ├── dashboard.html
+│   ├── transactions.html
+│   ├── budgets.html
+│   ├── categories.html
+│   ├── reports.html
+│   └── settings.html
+├── components/
+│   └── sidebar.txt
 ├── css/
-│ ├── variables.css # CSS custom properties (colors, spacing)
-│ ├── layout.css # Page layout, header, main, responsive grid
-│ └── components.css # UI components (cards, tables, modals, forms, etc.)
-│
+│   ├── variables.css
+│   ├── layout.css
+│   └── components.css
 ├── js/
-│ ├── app.js # App initialization, sidebar loading, navigation
-│ ├── storage.js # LocalStorage operations and data persistence
-│ ├── utils.js # Shared helper functions (formatting, calculations, etc.)
-│ │
-│ ├── dashboard.js # Dashboard calculations and rendering
-│ ├── transactions.js # Transaction management
-│ ├── budgets.js # Budget calculations and management
-│ ├── categories.js # Category management
-│ ├── reports.js # Financial reports and chart generation
-│ └── settings.js # Application preferences
-│
+│   ├── app.js
+│   ├── storage.js
+│   ├── utils.js
+│   ├── dashboard.js
+│   ├── transactions.js
+│   ├── budgets.js
+│   ├── categories.js
+│   ├── reports.js
+│   └── settings.js
 ├── assets/
-│ └── (icons, images as needed)
-│
 ├── CLAUDE.md
 ├── README.md
 └── .gitignore
+```
 
-Important:
+File responsibilities:
 
-- This structure is a guideline, not a requirement to create every file immediately.
-- Only create files when they are needed.
-- Do not create empty files for future features.
-- You may recommend structural changes when they improve maintainability, but explain why before implementing them.
-- Keep shared components reusable instead of duplicating them across pages.
+| File              | Responsibility                                |
+| ----------------- | --------------------------------------------- |
+| `app.js`          | App initialization, sidebar, navigation       |
+| `storage.js`      | LocalStorage, data persistence, export/import |
+| `utils.js`        | Shared formatting and helper functions        |
+| `dashboard.js`    | Dashboard statistics and charts               |
+| `transactions.js` | Transaction CRUD, filtering, forms            |
+| `budgets.js`      | Budget CRUD and calculations                  |
+| `categories.js`   | Category CRUD and forms                       |
+| `reports.js`      | Reports, summaries, and charts                |
+| `settings.js`     | Theme, currency, and data settings            |
 
----
+Do not create empty files for future features. Explain proposed structural changes before implementing them.
 
-## 5. Component Management
+## 5. Shared Components
 
-Shared interface elements should be reusable.
-
-Currently implemented:
-
-- **Sidebar** (`components/sidebar.txt`): Loaded via `fetch()` in `app.js`, works on all pages
-- **Header**: Inlined in each page (consistent markup across pages)
-
-Planned/optional:
-
-- Header component (extract to `components/header.txt` if needed)
-- Modal dialogs (currently inlined in each page that needs them)
-- Form elements
-- Notification messages (handled via `Utils.showNotification()` in `utils.js`)
-- Reusable cards (stat cards, budget cards, category cards via CSS)
-
-Do not copy and paste the same component markup into every page unnecessarily.
-
-If using JavaScript `fetch()` to load shared HTML components, ensure that the implementation works with the chosen local development server (file:// protocol requires a local server for fetch to work).
+- **Sidebar:** Stored in `components/sidebar.txt` and loaded through `fetch()` in `app.js`.
+- **Header:** Currently included in each page. Keep its markup consistent.
+- **Notifications:** Use `Utils.showNotification()` from `utils.js`.
+- **Other components:** Reuse existing CSS and markup where appropriate.
 
 Avoid introducing a complex component system or framework.
 
----
+When loading shared components with `fetch()`, maintain compatibility with the local development server.
 
-## 6. JavaScript Responsibilities
+## 6. JavaScript Guidelines
 
-Keep application logic separated by feature.
-
-| File              | Responsibility                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| `app.js`          | Application initialization, sidebar loading, active nav link highlighting, mobile menu toggle                  |
-| `storage.js`      | LocalStorage operations: transactions, budgets, categories, settings, export/import                            |
-| `utils.js`        | Formatting (currency, date), calculations (totals, grouping), helpers (debounce, notifications, HTML escaping) |
-| `dashboard.js`    | Dashboard stats, charts (expense doughnut, income vs expense bar), recent transactions                         |
-| `transactions.js` | Transaction CRUD, filtering, modal form handling                                                               |
-| `budgets.js`      | Budget CRUD, period calculations (weekly/monthly/yearly), progress visualization                               |
-| `categories.js`   | Category CRUD (income/expense tabs), modal form handling                                                       |
-| `reports.js`      | Period selection, summary cards, pie/line charts, category breakdown table                                     |
-| `settings.js`     | Theme (dark/light/system), currency, data export/import/clear                                                  |
-
-Do not put every function into `app.js`.
-
-Use `app.js` only for application initialization and coordinating shared functionality when necessary.
-
----
+- Use ES Modules and maintain consistent imports/exports.
+- Keep each feature's logic in its corresponding JavaScript file.
+- Keep functions focused on a single responsibility.
+- Reuse existing utilities instead of duplicating logic.
+- Validate and sanitize user input.
+- Avoid unnecessary global variables.
+- Do not put all application logic in `app.js`.
 
 ## 7. Data Management
 
-- Use LocalStorage for initial data persistence.
-- Keep storage operations centralized in `storage.js`.
-- Avoid directly repeating LocalStorage operations throughout different feature files.
-- Use consistent data structures (see below).
-- Validate user input before saving.
-- Handle missing or invalid stored data safely (fallback to defaults).
-- Do not overwrite existing user data without explicit permission.
-- Support exporting and importing application data (implemented in `storage.js` and `settings.js`).
+- Keep LocalStorage operations centralized in `storage.js`.
+- Use consistent data structures.
+- Handle missing or invalid stored data safely.
+- Validate input before saving.
+- Never overwrite or clear existing user data without permission.
+- Support data export and import through the existing storage and settings functionality.
 
 ### Data Structures
 
@@ -204,7 +155,7 @@ Use `app.js` only for application initialization and coordinating shared functio
 ```js
 {
   id: string,
-  categoryId: string,  // expense category only
+  categoryId: string,
   amount: number,
   period: 'weekly' | 'monthly' | 'yearly'
 }
@@ -216,8 +167,8 @@ Use `app.js` only for application initialization and coordinating shared functio
 {
   id: string,
   name: string,
-  icon: string,    // Lucide icon key (e.g., 'home', 'utensils', 'banknote')
-  color: string,   // hex color
+  icon: string, // Lucide icon key
+  color: string,
   type: 'income' | 'expense'
 }
 ```
@@ -231,139 +182,152 @@ Use `app.js` only for application initialization and coordinating shared functio
 }
 ```
 
-Use Philippine Peso (PHP) as the default currency while keeping the application architecture flexible enough to support other currencies (via `Utils.formatCurrency()` and settings).
-
----
+Use PHP (Philippine Peso) as the default currency. Keep currency formatting flexible through `Utils.formatCurrency()`.
 
 ## 8. Design Guidelines
 
-Follow the LAGO visual direction (defined in `css/variables.css`):
+Follow the existing design system in `css/variables.css`.
 
-- Primary background: `#0B1120`
-- Secondary background: `#111827`
-- Borders: `#1F2937`
-- Hover: `#374151`
-- Accent: `#FBBF24` (gold)
-- Primary text: `#F9FAFB`
-- Secondary text: `#9CA3AF`
-- Success: `#22C55E` (green)
-- Danger: `#EF4444` (red) — used for expenses, errors, destructive actions
+| Element              | Color     |
+| -------------------- | --------- |
+| Primary background   | `#0B1120` |
+| Secondary background | `#111827` |
+| Borders              | `#1F2937` |
+| Hover                | `#374151` |
+| Accent               | `#FBBF24` |
+| Primary text         | `#F9FAFB` |
+| Secondary text       | `#9CA3AF` |
+| Success              | `#22C55E` |
+| Danger               | `#EF4444` |
 
 Design requirements:
 
-- Clean and modern interface.
-- Consistent spacing and typography.
-- Reusable UI components via CSS classes.
-- Clear visual hierarchy.
-- Readable financial information (currency formatting, color coding).
-- Consistent colors and interaction states (hover, active, focus).
-- Responsive desktop and mobile layouts.
-- Support light and dark themes (implemented via `data-theme` attribute on `<html>`).
-
-Avoid unnecessary visual effects and excessive decorative elements.
-
----
+- Maintain clear visual hierarchy and readable financial information.
+- Use consistent colors, spacing, typography, and component styles.
+- Keep icons consistent in size and stroke weight.
+- Support dark and light themes through the existing `data-theme` system.
+- Avoid unnecessary decoration and visual effects.
 
 ## 9. Responsive Design
 
-The application must work on desktop, tablet, and mobile devices.
+Every page and component must work on desktop, tablet, and mobile.
 
-Breakpoint: `768px`
+### General Rules
 
-Desktop (≥ 768px):
+- Use a mobile-first approach for new components.
+- Preserve the existing desktop design.
+- Use Flexbox and Grid for flexible layouts.
+- Avoid fixed dimensions when content needs to grow.
+- Prevent page-wide horizontal scrolling.
+- Allow long text and user-generated content to wrap.
+- Use `min-width: 0` when needed for flex and grid children.
+- Reuse existing responsive styles.
 
-- Persistent sidebar navigation (fixed, 250px wide).
-- Header shifts right (`left: 250px`).
-- Main content beside sidebar (`margin-left: 250px`).
-- Organized dashboard grids (multi-column).
+### Breakpoints
 
-Mobile (< 768px):
+Use these breakpoints as a guideline:
 
-- Collapsible sidebar (slide-in drawer, hidden by default).
-- Full-width header with hamburger menu button.
-- Sidebar overlay backdrop when open.
-- Single-column content layouts.
-- Mobile-friendly forms and transaction lists.
-- No unnecessary horizontal scrolling.
+| Device       | Width                    |
+| ------------ | ------------------------ |
+| Small mobile | Below `30rem`            |
+| Mobile       | `30rem` to below `48rem` |
+| Tablet       | `48rem` to below `64rem` |
+| Desktop      | `64rem` and above        |
 
-Use consistent breakpoints and avoid duplicating entire layouts unnecessarily.
+Use `rem` for CSS media queries. Add breakpoints only when necessary.
 
----
+### Component Behavior
+
+**Sidebar**
+
+- Desktop: Persistent sidebar with the existing width.
+- Mobile and tablet: Collapsible drawer with a menu button and overlay.
+- Close the drawer after navigation.
+- Keep navigation usable with touch and keyboard.
+
+**Cards and Dashboard**
+
+- Use multiple columns when space allows.
+- Stack cards on smaller screens when necessary.
+- Prevent content and financial values from overflowing.
+
+**Tables and Transactions**
+
+- Preserve desktop table layouts.
+- Use mobile-friendly transaction cards when appropriate.
+- If a table must remain, place horizontal scrolling inside its container.
+- Keep important information and actions accessible.
+
+**Forms and Modals**
+
+- Stack fields on smaller screens.
+- Keep inputs and buttons within their containers.
+- Prevent modals from exceeding the viewport.
+- Allow modal content to scroll when necessary.
+
+**Touch Interaction**
+
+- Use comfortable tap targets.
+- Do not rely only on hover effects.
+- Provide clear focus, active, and disabled states.
+
+### Responsive Verification
+
+When modifying a page or component, check:
+
+- Mobile: `375px` and `430px`
+- Tablet: `768px`
+- Desktop: `1024px` and `1440px`
+
+Check for overflow, overlapping elements, broken layouts, unreadable text, and unusable controls.
+
+Do not claim responsiveness has been verified unless it has actually been checked.
 
 ## 10. Development Workflow
 
-Before implementing any requested feature:
+For every task:
 
-1. Inspect the relevant files.
+1. Inspect only the relevant files.
 2. Understand the existing implementation.
-3. Identify which files need modification.
-4. Check whether existing functions or components can be reused.
-5. Implement only the requested feature.
-6. Verify the changes using relevant checks.
+3. Identify the files that need changes.
+4. Reuse existing functions and components.
+5. Implement only the requested changes.
+6. Verify the affected functionality.
 
-Development rules:
+Additional rules:
 
-- Work on one feature or manageable task at a time.
-- Do not implement multiple development phases in one request.
+- Work on one feature or task at a time.
+- Do not implement future phases or unrequested features.
 - Do not rewrite working code unnecessarily.
 - Do not modify unrelated files.
-- Do not remove existing functionality without permission.
-- Do not install dependencies unless explicitly requested.
+- Do not install dependencies unless requested or necessary.
 - Do not start development servers unless requested.
-- Do not execute unnecessary terminal commands.
-- Avoid repeatedly inspecting files that have not changed.
-
-If a requested change requires modifying additional files, explain why.
-
----
+- Avoid unnecessary terminal commands and repeated file inspections.
+- Explain why additional files need changes before modifying them.
 
 ## 11. Key Implementation Notes
 
-### Sidebar Loading
+- **Sidebar:** Loaded from `components/sidebar.txt` through `fetch()` in `app.js`.
+- **Charts:** Use Chart.js. Destroy existing chart instances before recreating them.
+- **Data updates:** Use the existing `lago-data-changed` custom event after data mutations.
+- **Cross-tab updates:** Use the browser `storage` event.
+- **Themes:** Apply themes through `data-theme` on the document element.
+- **Currency:** Use `Utils.formatCurrency()` with PHP as the default.
+- **Validation:** Use HTML validation attributes and existing JavaScript validation utilities.
 
-- `app.js` loads `components/sidebar.txt` via `fetch()`
-- Path resolution handles both root (`index.html`) and `/pages/` subdirectory
-- Active nav link set via `setActiveNavLink()` based on current pathname
+Follow the existing implementation when making changes. Do not replace working systems without a clear reason.
 
-### Chart.js Usage
+## 12. Verification Rules
 
-- Loaded via CDN in each page that needs it
-- Chart instances stored in module-scoped variables for proper cleanup (`destroy()`)
-- Responsive: `maintainAspectRatio: false`, containers handle sizing
+- Never open or launch a browser to inspect, test, preview, or verify the application.
+- Never use browser automation, browser tools, or browser-based testing.
+- Never open Live Server or start a development server.
+- Do not perform automatic verification after completing a task.
+- Do not run tests, builds, linting, or other verification commands unless explicitly requested.
+- Do not perform additional file inspections after completing the requested changes.
+- Do not run unnecessary terminal commands.
+- Do not repeatedly check or recheck your implementation.
+- After implementing the requested changes, stop immediately.
+- Provide only a brief summary of the changes and modified files.
 
-### Data Change Notification
-
-- Pages dispatch `lago-data-changed` custom event after mutations
-- Dashboard and other pages listen for this event to re-render
-- Also listens to `storage` event for cross-tab sync
-
-### Theme System
-
-- `settings.js` applies theme via `document.documentElement.setAttribute('data-theme', ...)`
-- CSS variables can be overridden with `[data-theme="light"]` selectors if light theme is implemented
-- System preference detected via `matchMedia('(prefers-color-scheme: dark)')`
-
-### Currency Formatting
-
-- Centralized in `Utils.formatCurrency(amount, currency)`
-- Currency symbol map in utils, defaults to PHP (₱)
-- Settings page allows user to change default currency
-
-### Form Validation
-
-- HTML5 validation attributes (`required`, `min`, `step`, `type`)
-- Additional sanitization in submit handlers (`Utils.toTitleCase`, `Utils.escapeHtml`)
-- Amount inputs use `step="0.01"` and `min="0.01"`
-
----
-
-## 12. Testing & Verification
-
-Since this is a vanilla JS project without a test framework:
-
-- Open pages in browser via local server (e.g., `npx serve` or VS Code Live Server)
-- Test each page's functionality: CRUD operations, filtering, charts, persistence
-- Verify LocalStorage data survives page reloads
-- Test responsive behavior at different viewport sizes
-- Test theme switching and persistence
-- Test export/import data functionality
+**Important:** Do not verify the result using a browser under any circumstances, even if you believe visual verification would be helpful. Only do so if the user explicitly requests it.

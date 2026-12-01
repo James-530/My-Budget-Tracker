@@ -7,11 +7,12 @@
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/settings.css">
 </head>
 <body>
   <header>
     <div class="header-content">
-      <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" style="width: 24px; height: 24px;"></i></button>
+      <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" class="nav-icon"></i></button>
       <h1 class="page-title">Settings</h1>
     </div>
   </header>
@@ -25,7 +26,7 @@
             <h3>Theme</h3>
             <p>Choose your preferred color theme</p>
           </div>
-          <select id="theme-select" class="setting-control">
+          <select id="theme-select" class="setting-control select-arrow">
             <option value="dark">Dark</option>
             <option value="light">Light</option>
             <option value="system">System</option>
@@ -36,7 +37,7 @@
             <h3>Currency</h3>
             <p>Default currency for all amounts</p>
           </div>
-          <select id="currency-select" class="setting-control">
+          <select id="currency-select" class="setting-control select-arrow">
             <option value="PHP" selected>Philippine Peso (₱)</option>
             <option value="USD">US Dollar ($)</option>
             <option value="EUR">Euro (€)</option>
@@ -53,14 +54,41 @@
             <h3>Export Data</h3>
             <p>Download all your data as a JSON file</p>
           </div>
-          <button class="btn btn-secondary" id="export-btn">Export</button>
+          <div class="setting-actions">
+            <button class="btn btn-secondary" id="export-btn">Export JSON</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Export CSV</h3>
+            <p>Download transactions as a CSV file</p>
+          </div>
+          <div class="setting-actions">
+            <button class="btn btn-secondary" id="export-csv-btn">Export CSV</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Export PDF</h3>
+            <p>Download financial summary as a PDF report</p>
+          </div>
+          <div class="setting-actions">
+            <select id="export-period-select" class="setting-control select-arrow">
+              <option value="month">Monthly</option>
+              <option value="year">Yearly</option>
+              <option value="custom">Custom Range</option>
+            </select>
+            <input type="date" id="pdf-start-date" class="pdf-input" style="display: none;">
+            <input type="date" id="pdf-end-date" class="pdf-input" style="display: none;">
+            <button class="btn btn-secondary" id="export-pdf-btn">Export PDF</button>
+          </div>
         </div>
         <div class="setting-item">
           <div class="setting-info">
             <h3>Import Data</h3>
             <p>Restore data from a previously exported file</p>
           </div>
-          <div class="import-wrapper">
+          <div class="setting-actions">
             <input type="file" id="import-file" accept=".json" hidden>
             <button class="btn btn-secondary" id="import-btn">Import</button>
           </div>
@@ -70,7 +98,9 @@
             <h3>Clear All Data</h3>
             <p>Permanently delete all transactions, budgets, and categories</p>
           </div>
-          <button class="btn btn-danger" id="clear-data-btn">Clear Data</button>
+          <div class="setting-actions">
+            <button class="btn btn-danger" id="clear-data-btn">Clear Data</button>
+          </div>
         </div>
       </div>
     </section>
@@ -89,6 +119,8 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/app.js"></script>

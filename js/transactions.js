@@ -1,9 +1,8 @@
 // Transactions page functionality
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on transactions page
-  if (!document.getElementById('transactions-table')) return;
+  if (!document.getElementById('mobile-transactions-list')) return;
 
-  const transactionsBody = document.getElementById('transactions-body');
   const typeFilter = document.getElementById('type-filter');
   const categoryFilter = document.getElementById('category-filter');
   const dateFilter = document.getElementById('date-filter');
@@ -81,7 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     populateCategoryFilter(categories, type);
 
     if (transactions.length === 0) {
-      transactionsBody.innerHTML = '<tr class="empty-row"><td colspan="6">No transactions found</td></tr>';
       const mobileList = document.getElementById('mobile-transactions-list');
       if (mobileList) {
         mobileList.innerHTML = '<p class="empty-state">No transactions yet</p>';
@@ -89,39 +87,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    transactionsBody.innerHTML = transactions.map(t => {
-      const category = Utils.getCategoryById(categories, t.categoryId);
-      const icon = category ? Utils.getIcon(category.icon, 18) : Utils.getIcon('other', 18);
-      const typeClass = t.type === 'income' ? 'income' : 'expense';
-      const sign = t.type === 'income' ? '+' : '-';
-
-      return `
-        <tr data-id="${t.id}" class="transaction-row">
-          <td data-label="Date">${Utils.formatDate(t.date)}</td>
-          <td data-label="Category">
-            <span class="category-cell">
-              <span class="category-icon" style="color: ${category?.color || 'var(--secondary-text)'}">${icon}</span>
-              ${category?.name || 'Unknown'}
-            </span>
-          </td>
-          <td data-label="Description" class="description-cell">${Utils.escapeHtml(t.description)}</td>
-          <td data-label="Type"><span class="type-badge ${typeClass}">${t.type}</span></td>
-          <td data-label="Amount" class="${typeClass}">${sign}${Utils.formatCurrency(t.amount)}</td>
-          <td data-label="Actions">
-            <div class="action-buttons">
-              <button class="action-btn edit-btn" data-id="${t.id}">${Utils.getIcon('edit', 16)}</button>
-              <button class="action-btn delete delete-btn" data-id="${t.id}">${Utils.getIcon('delete', 16)}</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
     const mobileList = document.getElementById('mobile-transactions-list');
     if (mobileList) {
       mobileList.innerHTML = transactions.map(t => {
         const category = Utils.getCategoryById(categories, t.categoryId);
-        const icon = category ? Utils.getIcon(category.icon, 20) : Utils.getIcon('other', 20);
+        const icon = category ? Utils.getIcon(category.icon, 1.25) : Utils.getIcon('other', 1.25);
         const typeClass = t.type === 'income' ? 'income' : 'expense';
         const sign = t.type === 'income' ? '+' : '-';
 
@@ -140,29 +110,13 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }).join('');
 
-      // Add click listener for mobile transaction items to show details
+      // Add click listener for transaction items to show details
       mobileList.querySelectorAll('.transaction-item').forEach(item => {
         item.addEventListener('click', (e) => {
           showDetails(item.dataset.id);
         });
       });
     }
-
-    // Add event listeners
-    document.querySelectorAll('.transaction-row td:not(:last-child)').forEach(td => {
-      td.addEventListener('click', (e) => {
-        if (!e.target.closest('.action-buttons')) {
-          showDetails(td.closest('tr').dataset.id);
-        }
-      });
-    });
-
-    document.querySelectorAll('.edit-btn').forEach(btn => {
-      btn.addEventListener('click', () => openModal(btn.dataset.id));
-    });
-    document.querySelectorAll('.delete-btn').forEach(btn => {
-      btn.addEventListener('click', () => deleteTransaction(btn.dataset.id));
-    });
 
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();

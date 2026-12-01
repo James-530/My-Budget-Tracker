@@ -194,12 +194,97 @@ const Storage = {
     };
   },
 
+  // Validate imported backup data before it is saved
+  validateImportData(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+
+    // A backup must contain at least one data section
+    const hasSection = ['transactions', 'budgets', 'categories', 'settings']
+      .some(section => data[section] !== undefined);
+    if (!hasSection) return false;
+
+    // Transactions: array of valid transaction objects
+    if (data.transactions !== undefined) {
+      if (!Array.isArray(data.transactions)) return false;
+      const isValid = data.transactions.every(t =>
+        t && typeof t === 'object' &&
+        typeof t.id === 'string' && t.id.trim() !== '' &&
+        (t.type === 'income' || t.type === 'expense') &&
+        typeof t.categoryId === 'string' &&
+        typeof t.amount === 'number' && isFinite(t.amount) && t.amount >= 0 &&
+        typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date) &&
+        (t.description === undefined || typeof t.description === 'string')
+      );
+      if (!isValid) return false;
+    }
+
+    // Budgets: array of valid budget objects
+    if (data.budgets !== undefined) {
+      if (!Array.isArray(data.budgets)) return false;
+      const isValid = data.budgets.every(b =>
+        b && typeof b === 'object' &&
+        typeof b.id === 'string' && b.id.trim() !== '' &&
+        typeof b.categoryId === 'string' &&
+        typeof b.amount === 'number' && isFinite(b.amount) && b.amount >= 0 &&
+        ['weekly', 'monthly', 'yearly'].includes(b.period)
+      );
+      if (!isValid) return false;
+    }
+
+    // Categories: object with income/expense arrays of valid category objects
+    if (data.categories !== undefined) {
+      if (!data.categories || typeof data.categories !== 'object' || Array.isArray(data.categories)) return false;
+      const isValidCategory = c =>
+        c && typeof c === 'object' &&
+        typeof c.id === 'string' && c.id.trim() !== '' &&
+        typeof c.name === 'string' && c.name.trim() !== '' &&
+        (c.type === 'income' || c.type === 'expense');
+      const isValidGroup = group => group === undefined ||
+        (Array.isArray(group) && group.every(isValidCategory));
+      if (!isValidGroup(data.categories.income) || !isValidGroup(data.categories.expense)) return false;
+    }
+
+    // Settings: valid theme and currency values
+    if (data.settings !== undefined) {
+      if (!data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)) return false;
+      const themeOk = data.settings.theme === undefined ||
+        ['dark', 'light', 'system'].includes(data.settings.theme);
+      const currencyOk = data.settings.currency === undefined ||
+        ['PHP', 'USD', 'EUR', 'GBP'].includes(data.settings.currency);
+      if (!themeOk || !currencyOk) return false;
+    }
+
+    return true;
+  },
+
+  // Replace current data with validated backup data (all-or-nothing)
   importData(data) {
+    if (!this.validateImportData(data)) {
+      return false;
+    }
+
+    // Remember current data so a failed write can be rolled back
+    const previous = {
+      transactions: data.transactions !== undefined ? this.getTransactions() : null,
+      budgets: data.budgets !== undefined ? this.getBudgets() : null,
+      categories: data.categories !== undefined ? this.getCategories() : null,
+      settings: data.settings !== undefined ? this.getSettings() : null
+    };
+
     let success = true;
-    if (data.transactions) success = this.saveTransactions(data.transactions) && success;
-    if (data.budgets) success = this.saveBudgets(data.budgets) && success;
-    if (data.categories) success = this.saveCategories(data.categories) && success;
-    if (data.settings) success = this.saveSettings(data.settings) && success;
+    if (data.transactions !== undefined) success = this.saveTransactions(data.transactions) && success;
+    if (data.budgets !== undefined) success = this.saveBudgets(data.budgets) && success;
+    if (data.categories !== undefined) success = this.saveCategories(data.categories) && success;
+    if (data.settings !== undefined) success = this.saveSettings(data.settings) && success;
+
+    // Never leave existing data half-replaced
+    if (!success) {
+      if (previous.transactions) this.saveTransactions(previous.transactions);
+      if (previous.budgets) this.saveBudgets(previous.budgets);
+      if (previous.categories) this.saveCategories(previous.categories);
+      if (previous.settings) this.saveSettings(previous.settings);
+    }
+
     return success;
   },
 

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/reports.css">
 </head>
 <body>
   <header>
@@ -20,7 +21,7 @@
     <section class="reports-controls">
       <div class="period-selector">
         <label for="report-period">Period</label>
-        <select id="report-period">
+        <select id="report-period" class="select-arrow">
           <option value="week">This Week</option>
           <option value="month" selected>This Month</option>
           <option value="quarter">This Quarter</option>
@@ -34,27 +35,23 @@
         <input type="date" id="end-date">
       </div>
     </section>
-    <section class="reports-summary">
-      <div class="summary-grid" id="reports-summary-grid">
-        <div class="summary-card">
-          <h3>Total Income</h3>
-          <p class="stat-value income" id="report-income">₱0.00</p>
-        </div>
-        <div class="summary-card">
-          <h3>Total Expenses</h3>
-          <p class="stat-value expense" id="report-expenses">₱0.00</p>
-        </div>
-        <div class="summary-card">
-          <h3>Net Savings</h3>
-          <p class="stat-value balance" id="report-savings">₱0.00</p>
-        </div>
-        <div class="summary-card">
-          <h3>Savings Rate</h3>
-          <p class="stat-value" id="report-savings-rate">0%</p>
-        </div>
+    <div class="dashboard-grid" id="reports-dashboard-grid">
+      <div class="summary-card">
+        <h3>Total Income</h3>
+        <p class="stat-value income" id="report-income">₱0.00</p>
       </div>
-    </section>
-    <section class="reports-charts">
+      <div class="summary-card">
+        <h3>Total Expenses</h3>
+        <p class="stat-value expense" id="report-expenses">₱0.00</p>
+      </div>
+      <div class="summary-card">
+        <h3>Net Savings</h3>
+        <p class="stat-value balance" id="report-savings">₱0.00</p>
+      </div>
+      <div class="summary-card">
+        <h3>Savings Rate</h3>
+        <p class="stat-value savings-rate" id="report-savings-rate">0%</p>
+      </div>
       <div class="chart-container">
         <h2>Expenses by Category</h2>
         <canvas id="category-chart"></canvas>
@@ -63,27 +60,13 @@
         <h2>Income vs Expenses Trend</h2>
         <canvas id="trend-chart"></canvas>
       </div>
-    </section>
-    <section class="reports-breakdown">
-      <h2>Category Breakdown</h2>
-      <div class="table-container">
-        <table id="category-breakdown-table">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Amount</th>
-              <th>Percentage</th>
-              <th>Transactions</th>
-            </tr>
-          </thead>
-          <tbody id="category-breakdown-body">
-            <tr class="empty-row">
-              <td colspan="4">No data available</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="breakdown-card">
+        <h2>Category Breakdown</h2>
+        <div class="transaction-list" id="category-breakdown-list">
+          <!-- Will be populated via JS -->
+        </div>
       </div>
-    </section>
+    </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>

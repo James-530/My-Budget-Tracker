@@ -35,12 +35,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totalRemaining = totalBudgeted - totalSpent;
 
-    document.getElementById('total-budgeted').textContent = Utils.formatCurrency(totalBudgeted);
-    document.getElementById('total-spent').textContent = Utils.formatCurrency(totalSpent);
-    document.getElementById('total-remaining').textContent = Utils.formatCurrency(totalRemaining);
+    const formattedBudgeted = Utils.formatCurrency(totalBudgeted);
+    const formattedSpent = Utils.formatCurrency(totalSpent);
+    const formattedRemaining = Utils.formatCurrency(totalRemaining);
 
-    const remainingEl = document.getElementById('total-remaining');
-    remainingEl.style.color = totalRemaining >= 0 ? 'var(--success)' : '#EF4444';
+    const totalBudgetedEl = document.getElementById('total-budgeted');
+    const totalSpentEl = document.getElementById('total-spent');
+    const totalRemainingEl = document.getElementById('total-remaining');
+
+    totalBudgetedEl.textContent = formattedBudgeted;
+    totalBudgetedEl.title = formattedBudgeted;
+
+    totalSpentEl.textContent = formattedSpent;
+    totalSpentEl.title = formattedSpent;
+
+    totalRemainingEl.textContent = formattedRemaining;
+    totalRemainingEl.title = formattedRemaining;
 
     // Render budget cards
     if (budgets.length === 0) {
@@ -71,16 +81,16 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="category">${budget.period.charAt(0).toUpperCase() + budget.period.slice(1)}</span>
             </div>
             <div class="budget-card-actions">
-              <button class="action-btn edit-btn" data-id="${budget.id}">${Utils.getIcon('edit', 16)}</button>
-              <button class="action-btn delete delete-btn" data-id="${budget.id}">${Utils.getIcon('delete', 16)}</button>
+              <button class="action-btn edit-btn" data-id="${budget.id}">${Utils.getIcon('edit', 1)}</button>
+              <button class="action-btn delete delete-btn" data-id="${budget.id}">${Utils.getIcon('delete', 1)}</button>
             </div>
           </div>
           <div class="budget-progress">
             <div class="budget-progress-bar ${progressClass}" style="width: ${Math.min(percentage, 100)}%"></div>
           </div>
           <div class="budget-card-footer">
-            <span class="spent">Spent: ${Utils.formatCurrency(spent)}</span>
-            <span class="remaining">${remaining >= 0 ? 'Remaining' : 'Over'}: ${Utils.formatCurrency(Math.abs(remaining))}</span>
+            <span class="spent" title="${Utils.formatCurrency(spent)}">Spent: ${Utils.formatCurrency(spent)}</span>
+            <span class="remaining" title="${remaining >= 0 ? Utils.formatCurrency(remaining) : '-' + Utils.formatCurrency(Math.abs(remaining))}">${remaining >= 0 ? 'Remaining' : 'Over'}: ${Utils.formatCurrency(Math.abs(remaining))}</span>
           </div>
         </div>
       `;

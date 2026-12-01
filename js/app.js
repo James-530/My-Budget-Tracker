@@ -2,6 +2,22 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize Lucide icons for static HTML elements (menu button, modal close buttons, etc.)
   Utils.initLucide();
 
+  // Load and apply settings from previous page navigation
+  const settings = Storage.getSettings();
+  if (settings) {
+    if (settings.theme) {
+      if (settings.theme === 'system') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', settings.theme);
+      }
+    }
+    if (settings.currency) {
+      Utils.setCurrency(settings.currency);
+    }
+  }
+
   const menuBtn = document.getElementById("menu-btn");
   const sidebarContainer = document.getElementById("sidebar-container");
 
@@ -79,3 +95,21 @@ function setActiveNavLink() {
     }
   });
 }
+
+// Listen for storage events (cross-tab updates)
+window.addEventListener('storage', (e) => {
+  if (e.key === 'lago_settings' && e.newValue) {
+    const settings = JSON.parse(e.newValue);
+    if (settings.theme) {
+      if (settings.theme === 'system') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', settings.theme);
+      }
+    }
+    if (settings.currency) {
+      Utils.setCurrency(settings.currency);
+    }
+  }
+});

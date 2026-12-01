@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!document.getElementById('total-income')) return;
 
   const expenseChart = document.getElementById('expense-chart');
+  const detailsModalOverlay = document.getElementById('details-modal-overlay');
+  const detailsModal = document.getElementById('details-modal');
   const incomeExpenseChart = document.getElementById('income-expense-chart');
   const recentTransactions = document.getElementById('recent-transactions');
 
@@ -20,10 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('total-expenses').textContent = Utils.formatCurrency(totals.expenses);
     document.getElementById('balance').textContent = Utils.formatCurrency(totals.balance);
     document.getElementById('savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
-
-    // Update balance color
-    const balanceEl = document.getElementById('balance');
-    balanceEl.style.color = totals.balance >= 0 ? 'var(--success)' : '#EF4444';
 
     // Render charts
     renderExpenseChart(transactions, categories);
@@ -43,6 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
       expenseChartInstance.destroy();
     }
 
+    const fontDisplay = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim();
+    const fontUI = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();
+    const rule = getComputedStyle(document.documentElement).getPropertyValue('--rule').trim();
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+
     expenseChartInstance = new Chart(expenseChart, {
       type: 'doughnut',
       data: {
@@ -51,22 +56,28 @@ document.addEventListener('DOMContentLoaded', () => {
           data,
           backgroundColor: colors,
           borderWidth: 0,
+          spacing: 2,
           hoverOffset: 4
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        cutout: '70%',
+        backgroundColor: 'transparent',
         plugins: {
           legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9CA3AF',
-              padding: 16,
-              font: { size: 12 }
-            }
+            display: false
           },
           tooltip: {
+            backgroundColor: paper,
+            titleColor: text,
+            bodyColor: muted,
+            borderColor: rule,
+            borderWidth: 1,
+            padding: 12,
+            titleFont: { family: fontUI, size: 12 },
+            bodyFont: { family: fontUI, size: 11 },
             callbacks: {
               label: (context) => {
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
@@ -75,8 +86,29 @@ document.addEventListener('DOMContentLoaded', () => {
               }
             }
           }
+        },
+        animation: {
+          duration: 600,
+          easing: 'easeOutQuart'
         }
-      }
+      },
+      plugins: [{
+        id: 'centerText',
+        afterDraw: (chart) => {
+          const { width, height, ctx } = chart;
+          const total = chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+          ctx.save();
+          ctx.font = `600 ${Math.min(width, height) * 0.12}px ${fontDisplay}`;
+          ctx.fillStyle = text;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(Utils.formatCurrency(total), width / 2, height / 2 - 5);
+          ctx.font = `400 ${Math.min(width, height) * 0.05}px ${fontUI}`;
+          ctx.fillStyle = muted;
+          ctx.fillText('TOTAL EXPENSES', width / 2, height / 2 + Math.min(width, height) * 0.1);
+          ctx.restore();
+        }
+      }]
     });
   }
 
@@ -104,6 +136,17 @@ document.addEventListener('DOMContentLoaded', () => {
       incomeExpenseChartInstance.destroy();
     }
 
+    const fontDisplay = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim();
+    const fontUI = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim();
+    const rule = getComputedStyle(document.documentElement).getPropertyValue('--rule').trim();
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+    const gain = getComputedStyle(document.documentElement).getPropertyValue('--gain').trim();
+    const gainSoft = getComputedStyle(document.documentElement).getPropertyValue('--gain-soft').trim();
+    const loss = getComputedStyle(document.documentElement).getPropertyValue('--loss').trim();
+    const lossSoft = getComputedStyle(document.documentElement).getPropertyValue('--loss-soft').trim();
+
     incomeExpenseChartInstance = new Chart(incomeExpenseChart, {
       type: 'bar',
       data: {
@@ -112,44 +155,100 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'Income',
             data: incomeData,
-            backgroundColor: 'rgba(34, 197, 94, 0.8)',
-            borderRadius: 4
+            backgroundColor: gainSoft,
+            borderColor: gain,
+            borderWidth: 2,
+            borderRadius: 4,
+            borderSkipped: false
           },
           {
             label: 'Expenses',
             data: expenseData,
-            backgroundColor: 'rgba(239, 68, 68, 0.8)',
-            borderRadius: 4
+            backgroundColor: lossSoft,
+            borderColor: loss,
+            borderWidth: 2,
+            borderRadius: 4,
+            borderSkipped: false
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        backgroundColor: 'transparent',
         plugins: {
           legend: {
             labels: {
-              color: '#9CA3AF',
-              font: { size: 12 }
+              color: muted,
+              font: { size: 12, family: fontUI },
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 16
+            }
+          },
+          tooltip: {
+            backgroundColor: paper,
+            titleColor: text,
+            bodyColor: muted,
+            borderColor: rule,
+            borderWidth: 1,
+            padding: 12,
+            titleFont: { family: fontUI, size: 12 },
+            bodyFont: { family: fontUI, size: 11 },
+            callbacks: {
+              label: (context) => {
+                return `${context.dataset.label}: ${Utils.formatCurrency(context.raw)}`;
+              }
             }
           }
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: '#9CA3AF', font: { size: 11 } }
+            ticks: { color: muted, font: { size: 11, family: fontUI } }
           },
           y: {
-            grid: { color: '#1F2937' },
-            ticks: { color: '#9CA3AF', font: { size: 11 } }
+            grid: { color: rule },
+            ticks: { color: muted, font: { size: 11, family: fontUI },
+              callback: (value) => Utils.formatCurrency(value) }
           }
+        },
+        animation: {
+          duration: 600,
+          easing: 'easeOutQuart'
         }
       }
     });
   }
 
+  function showDetails(id) {
+    const transaction = Storage.getTransactions().find(t => t.id === id);
+    if (!transaction) return;
+
+    const categories = Storage.getCategories();
+    const category = Utils.getCategoryById(categories, transaction.categoryId);
+    const typeClass = transaction.type === 'income' ? 'income' : 'expense';
+    const sign = transaction.type === 'income' ? '+' : '-';
+
+    document.getElementById('detail-date').textContent = Utils.formatDate(transaction.date);
+    document.getElementById('detail-category').textContent = category?.name || 'Unknown';
+    document.getElementById('detail-description').textContent = transaction.description;
+    document.getElementById('detail-type').innerHTML = `<span class="type-badge ${typeClass}">${transaction.type}</span>`;
+    document.getElementById('detail-amount').textContent = `${sign}${Utils.formatCurrency(transaction.amount)}`;
+    document.getElementById('detail-amount').className = `stat-value ${typeClass}`;
+
+    detailsModalOverlay.classList.add('active');
+    detailsModal.classList.add('active');
+    Utils.initLucide();
+  }
+
+  function closeDetailsModal() {
+    detailsModalOverlay.classList.remove('active');
+    detailsModal.classList.remove('active');
+  }
+
   function renderRecentTransactions(transactions, categories) {
-    const recent = transactions.slice(0, 5);
+    const recent = transactions.slice(-4);
 
     if (recent.length === 0) {
       recentTransactions.innerHTML = '<p class="empty-state">No transactions yet</p>';
@@ -158,12 +257,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     recentTransactions.innerHTML = recent.map(t => {
       const category = Utils.getCategoryById(categories, t.categoryId);
-      const icon = category ? Utils.getIcon(category.icon, 20) : Utils.getIcon('other', 20);
+      const icon = category ? Utils.getIcon(category.icon, 1.25) : Utils.getIcon('other', 1.25);
       const typeClass = t.type === 'income' ? 'income' : 'expense';
       const sign = t.type === 'income' ? '+' : '-';
 
       return `
-        <div class="transaction-item">
+        <div class="transaction-item" data-id="${t.id}" style="cursor: pointer;">
           <div class="transaction-icon" style="color: ${category?.color || 'var(--secondary-text)'}">${icon}</div>
           <div class="transaction-details">
             <div class="transaction-description">${Utils.escapeHtml(t.description)}</div>
@@ -177,6 +276,13 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }).join('');
 
+    // Add click listener for transaction items to show details
+    recentTransactions.querySelectorAll('.transaction-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        showDetails(item.dataset.id);
+      });
+    });
+
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();
   }
@@ -189,4 +295,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Also listen for custom events from other pages
   window.addEventListener('lago-data-changed', renderDashboard);
+
+  // Close details modal
+  document.getElementById('details-modal-close')?.addEventListener('click', closeDetailsModal);
+  document.getElementById('details-close-btn')?.addEventListener('click', closeDetailsModal);
+  detailsModalOverlay?.addEventListener('click', closeDetailsModal);
 });

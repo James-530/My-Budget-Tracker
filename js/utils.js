@@ -28,9 +28,9 @@ const Utils = {
   },
 
   // Get Lucide icon HTML by name
-  getIcon(name, size = 20) {
+  getIcon(name, size = 1.25) {
     const lucideName = this.iconMap[name] || this.iconMap.other;
-    return `<i data-lucide="${lucideName}" style="width: ${size}px; height: ${size}px;"></i>`;
+    return `<i data-lucide="${lucideName}" class="nav-icon" style="width: ${size}rem; height: ${size}rem;"></i>`;
   },
 
   // Initialize Lucide icons (call after dynamic content insertion)
@@ -45,8 +45,19 @@ const Utils = {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
   },
 
+  // Current currency setting
+  currentCurrency: 'PHP',
+
+  // Set and get currency
+  setCurrency(currency) {
+    if (currency) {
+      this.currentCurrency = currency;
+    }
+    return this.currentCurrency;
+  },
+
   // Format currency
-  formatCurrency(amount, currency = 'PHP') {
+  formatCurrency(amount, currency = this.currentCurrency || 'PHP') {
     const symbols = {
       PHP: '₱',
       USD: '$',
@@ -214,15 +225,15 @@ const Utils = {
     notification.textContent = message;
     notification.style.cssText = `
       position: fixed;
-      bottom: 24px;
-      right: 24px;
-      padding: 16px 24px;
-      border-radius: 8px;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: 1rem 1.5rem;
+      border-radius: 0.5rem;
       color: white;
       font-weight: 500;
       z-index: 2000;
       animation: slideIn 0.3s ease;
-      background-color: ${type === 'success' ? '#22C55E' : type === 'error' ? '#EF4444' : '#3B82F6'};
+      background-color: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--accent)'};
     `;
     document.body.appendChild(notification);
 
@@ -247,6 +258,16 @@ const Utils = {
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  },
+
+  // Escape CSV field - wraps in quotes if contains comma, quote, or newline
+  escapeCsvField(value) {
+    if (value === null || value === undefined) return '';
+    const str = String(value);
+    if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
   }
 };
 

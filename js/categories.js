@@ -26,11 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       incomeGrid.innerHTML = categories.income.map(cat => `
         <div class="category-card" data-id="${cat.id}">
-          <div class="category-icon" style="color: ${cat.color}">${Utils.getIcon(cat.icon, 36)}</div>
+          <div class="category-icon" style="color: ${cat.color}">${Utils.getIcon(cat.icon, 2.25)}</div>
           <h3 class="category-name">${cat.name}</h3>
           <div class="category-actions">
-            <button class="action-btn edit-btn" data-id="${cat.id}" data-type="income">${Utils.getIcon('edit', 16)}</button>
-            <button class="action-btn delete delete-btn" data-id="${cat.id}" data-type="income">${Utils.getIcon('delete', 16)}</button>
+            <button class="action-btn edit-btn" data-id="${cat.id}" data-type="income">${Utils.getIcon('edit', 1)}</button>
+            <button class="action-btn delete delete-btn" data-id="${cat.id}" data-type="income">${Utils.getIcon('delete', 1)}</button>
           </div>
         </div>
       `).join('');
@@ -42,11 +42,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       expenseGrid.innerHTML = categories.expense.map(cat => `
         <div class="category-card" data-id="${cat.id}">
-          <div class="category-icon" style="color: ${cat.color}">${Utils.getIcon(cat.icon, 36)}</div>
+          <div class="category-icon" style="color: ${cat.color}">${Utils.getIcon(cat.icon, 2.25)}</div>
           <h3 class="category-name">${cat.name}</h3>
           <div class="category-actions">
-            <button class="action-btn edit-btn" data-id="${cat.id}" data-type="expense">${Utils.getIcon('edit', 16)}</button>
-            <button class="action-btn delete delete-btn" data-id="${cat.id}" data-type="expense">${Utils.getIcon('delete', 16)}</button>
+            <button class="action-btn edit-btn" data-id="${cat.id}" data-type="expense">${Utils.getIcon('edit', 1)}</button>
+            <button class="action-btn delete delete-btn" data-id="${cat.id}" data-type="expense">${Utils.getIcon('delete', 1)}</button>
           </div>
         </div>
       `).join('');

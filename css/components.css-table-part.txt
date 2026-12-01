@@ -11,7 +11,7 @@ table {
 
 th,
 td {
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   text-align: left;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
@@ -28,22 +28,22 @@ th:nth-child(5), td:nth-child(5) { width: 14%; }
 th:nth-child(6), td:nth-child(6) { width: 5%; }
 
 th {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.08em;
   color: var(--secondary-text);
   background-color: var(--secondary-bg);
 }
 
 td {
-  font-size: 14px;
+  font-size: 0.875rem;
   cursor: pointer;
   transition: box-shadow 0.15s ease;
 }
 
 tr:hover td {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 0.0625rem var(--accent);
 }
 
 tr:last-child td {
@@ -53,7 +53,7 @@ tr:last-child td {
 .empty-row td {
   text-align: center;
   color: var(--secondary-text);
-  padding: 40px;
+  padding: 2.5rem;
   cursor: default;
 }
 
@@ -73,24 +73,24 @@ tr:last-child td {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  line-height: 18px;
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 1.125rem;
 }
 
 .category-icon [data-lucide],
 .category-icon i {
-  width: 18px;
-  height: 18px;
+  width: 1.125rem;
+  height: 1.125rem;
   display: block;
-  line-height: 18px;
+  line-height: 1.125rem;
 }
 
 .category-icon svg {
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   display: block;
-  line-height: 18px;
+  line-height: 1.125rem;
 }
 
 /* Description cell - single line with ellipsis */
@@ -101,24 +101,24 @@ tr:last-child td {
 }
 
 /* Responsive Table */
-@media (max-width: 768px) {
+@media (max-width: 48rem) {
   .table-container {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    margin: 0 -20px;
-    padding: 0 20px;
+    margin: 0 -1.25rem;
+    padding: 0 1.25rem;
   }
 
   table {
-    min-width: 800px; /* Keep it as a table on mobile */
+    min-width: 50rem; /* Keep it as a table on mobile */
   }
 
   th, td {
-    padding: 10px 12px;
+    padding: 0.625rem 0.75rem;
   }
 }
 
 /* Filters */
 .transactions-header {
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
 }

@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const endDate = document.getElementById('end-date');
   const categoryChart = document.getElementById('category-chart');
   const trendChart = document.getElementById('trend-chart');
-  const breakdownBody = document.getElementById('category-breakdown-body');
 
   let categoryChartInstance = null;
   let trendChartInstance = null;
@@ -50,9 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('report-expenses').textContent = Utils.formatCurrency(totals.expenses);
     document.getElementById('report-savings').textContent = Utils.formatCurrency(totals.balance);
     document.getElementById('report-savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
-
-    const savingsEl = document.getElementById('report-savings');
-    savingsEl.style.color = totals.balance >= 0 ? 'var(--success)' : '#EF4444';
 
     // Render charts
     renderCategoryChart(filtered, categories);
@@ -234,35 +230,136 @@ document.addEventListener('DOMContentLoaded', () => {
     const grouped = Utils.groupByCategory(expenseTransactions, categories.expense);
 
     const totalExpenses = expenseTransactions.reduce((sum, t) => sum + t.amount, 0);
+    const breakdownList = document.getElementById('category-breakdown-list');
 
     if (grouped.length === 0) {
-      breakdownBody.innerHTML = '<tr class="empty-row"><td colspan="4">No expense data for this period</td></tr>';
+      breakdownList.innerHTML = '<p class="empty-state">No expense data for this period</p>';
       return;
     }
 
     // Sort by amount descending
     grouped.sort((a, b) => b.total - a.total);
 
-    breakdownBody.innerHTML = grouped.map(g => {
+    breakdownList.innerHTML = grouped.map(g => {
       const percentage = totalExpenses > 0 ? ((g.total / totalExpenses) * 100).toFixed(1) : 0;
-      const icon = Utils.getIcon(g.icon, 18);
+      const icon = Utils.getIcon(g.icon, 1.25);
       return `
-        <tr>
-          <td>
-            <span class="category-cell">
-              <span class="category-icon" style="color: ${g.color}">${icon}</span>
-              ${g.name}
-            </span>
-          </td>
-          <td>${Utils.formatCurrency(g.total)}</td>
-          <td>${percentage}%</td>
-          <td>${g.count}</td>
-        </tr>
+        <div class="transaction-item" data-category-id="${g.id}" style="cursor: pointer;">
+          <div class="transaction-icon" style="color: ${g.color}">${icon}</div>
+          <div class="transaction-details">
+            <div class="transaction-description">${Utils.escapeHtml(g.name)}</div>
+            <div class="transaction-meta">
+              <span class="transaction-count">${g.count} transaction${g.count !== 1 ? 's' : ''}</span>
+              <span class="transaction-percentage">${percentage}%</span>
+            </div>
+          </div>
+          <div class="transaction-amount expense">${Utils.formatCurrency(g.total)}</div>
+        </div>
       `;
     }).join('');
 
+    // Add click listeners for category details
+    breakdownList.querySelectorAll('.transaction-item').forEach(item => {
+      item.addEventListener('click', () => {
+        showCategoryDetails(item.dataset.categoryId, transactions, categories);
+      });
+    });
+
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();
+  }
+
+  function showCategoryDetails(categoryId, transactions, categories) {
+    const category = Utils.getCategoryById(categories, categoryId);
+    if (!category) return;
+
+    const { start, end } = getDateRange();
+    const filtered = Utils.filterByDateRange(transactions, start, end);
+    const categoryTransactions = filtered.filter(t => t.categoryId === categoryId && t.type === 'expense');
+    const totalAmount = categoryTransactions.reduce((sum, t) => sum + t.amount, 0);
+
+    // Create or get modal
+    let modalOverlay = document.getElementById('category-details-modal-overlay');
+    let modal = document.getElementById('category-details-modal');
+
+    if (!modalOverlay) {
+      modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay';
+      modalOverlay.id = 'category-details-modal-overlay';
+
+      modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.id = 'category-details-modal';
+      modal.style.maxWidth = '50rem';
+      modal.innerHTML = `
+        <div class="modal-header">
+          <h2 id="category-detail-title">Category Details</h2>
+          <button class="modal-close" id="category-detail-close" aria-label="Close"><i data-lucide="x" class="nav-icon"></i></button>
+        </div>
+        <div class="details-content" id="category-detail-content"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="category-detail-close-btn">Close</button>
+        </div>
+      `;
+      document.body.appendChild(modalOverlay);
+      document.body.appendChild(modal);
+
+      // Event listeners
+      modalOverlay.addEventListener('click', closeCategoryDetailModal);
+      document.getElementById('category-detail-close').addEventListener('click', closeCategoryDetailModal);
+      document.getElementById('category-detail-close-btn').addEventListener('click', closeCategoryDetailModal);
+    }
+
+    // Populate modal content
+    document.getElementById('category-detail-title').textContent = category.name;
+    const content = document.getElementById('category-detail-content');
+    content.innerHTML = `
+      <div class="detail-item">
+        <label>Category</label>
+        <p>${Utils.escapeHtml(category.name)}</p>
+      </div>
+      <div class="detail-item">
+        <label>Total Spent</label>
+        <p class="stat-value expense">${Utils.formatCurrency(totalAmount)}</p>
+      </div>
+      <div class="detail-item">
+        <label>Transactions</label>
+        <p>${categoryTransactions.length}</p>
+      </div>
+      <div class="detail-item">
+        <label>Period</label>
+        <p>${Utils.formatDate(start)} - ${Utils.formatDate(end)}</p>
+      </div>
+      <div class="detail-item" style="grid-column: 1 / -1;">
+        <label>Transaction History</label>
+        <div class="transaction-list" id="category-transactions-list">
+          ${categoryTransactions.length === 0
+            ? '<p class="empty-state">No transactions</p>'
+            : categoryTransactions.map(t => `
+                <div class="transaction-item">
+                  <div class="transaction-details">
+                    <div class="transaction-description">${Utils.escapeHtml(t.description)}</div>
+                    <div class="transaction-meta">
+                      <span class="transaction-date">${Utils.formatDate(t.date)}</span>
+                    </div>
+                  </div>
+                  <div class="transaction-amount expense">${Utils.formatCurrency(t.amount)}</div>
+                </div>
+              `).join('')}
+        </div>
+      </div>
+    `;
+
+    modalOverlay.classList.add('active');
+    modal.classList.add('active');
+    Utils.initLucide();
+  }
+
+  function closeCategoryDetailModal() {
+    const modalOverlay = document.getElementById('category-details-modal-overlay');
+    const modal = document.getElementById('category-details-modal');
+    if (modalOverlay) modalOverlay.classList.remove('active');
+    if (modal) modal.classList.remove('active');
   }
 
   // Event listeners

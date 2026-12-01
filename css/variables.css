@@ -1,10 +1,142 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
 :root {
-  --primary-bg: #0B1120;
-  --secondary-bg: #111827;
-  --border: #1F2937;
-  --hover: #374151;
-  --accent: #FBBF24;
-  --primary-text: #F9FAFB;
-  --secondary-text: #9CA3AF;
-  --success: #22C55E;
+  /* Core Palette (11 tokens) */
+  --ink: #0A0E17;
+  --paper: #111927;
+  --rule: #1F2D3D;
+  --gold: #D4A843;
+  --gold-dim: #9D7E2E;
+  --text: #E8EBF0;
+  --muted: #7A8494;
+  --gain: #1E8A59;
+  --gain-soft: #145333;
+  --loss: #B83A3A;
+  --loss-soft: #7A1F1F;
+  --btn-secondary-bg: var(--hover);
+  --btn-secondary-hover-bg: var(--hover-strong);
+
+  /* Legacy aliases for backward compatibility */
+  --primary-bg: var(--ink);
+  --secondary-bg: var(--paper);
+  --tertiary-bg: var(--paper);
+  --border: var(--rule);
+  --border-strong: var(--rule);
+  --hover: var(--rule);
+  --hover-strong: var(--rule);
+  --accent: var(--gold);
+  --accent-dim: var(--gold-dim);
+  --accent-soft: rgba(212, 168, 67, 0.15);
+  --accent-glow: rgba(212, 168, 67, 0.35);
+  --success: var(--gain);
+  --success-dim: var(--gain);
+  --success-soft: var(--gain-soft);
+  --danger: var(--loss);
+  --danger-dim: var(--loss);
+  --danger-soft: var(--loss-soft);
+  --warning: var(--gold);
+  --warning-soft: rgba(212, 168, 67, 0.15);
+  --primary-text: var(--text);
+  --secondary-text: var(--muted);
+  --muted-text: var(--muted);
+
+  /* Typography */
+  --font-display: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Fluid Type Scale (clamp) */
+  --text-2xs: clamp(0.625rem, 0.6rem + 0.125vw, 0.6875rem);
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.175vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.07rem + 0.275vw, 1.1875rem);
+  --text-xl: clamp(1.375rem, 1.3rem + 0.375vw, 1.5rem);
+  --text-2xl: clamp(1.75rem, 1.65rem + 0.5vw, 2rem);
+  --text-3xl: clamp(2.5rem, 2.3rem + 1vw, 3rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Elevation (Shadows) */
+  --elevation-1: 0 0.0625rem 0.125rem rgba(0,0,0,.3), 0 0.0625rem 0.0625rem rgba(0,0,0,.2);
+  --elevation-2: 0 0.25rem 0.5rem rgba(0,0,0,.35), 0 0.125rem 0.25rem rgba(0,0,0,.2);
+  --elevation-3: 0 0.75rem 1.5rem rgba(0,0,0,.4), 0 0.25rem 0.5rem rgba(0,0,0,.25);
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* Layout Constants */
+  --header-height: 4rem;
+  --sidebar-width: 16.25rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --max-content-width: 87.5rem;
+  --icon-size: 1.25rem;
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] {
+  --ink: #F1F5F9;
+  --paper: #FFFFFF;
+  --rule: #E2E8F0;
+  --text: #0F172A;
+  --muted: #64748B;
+  --gain-soft: #D1FAE5;
+  --loss-soft: #FEE2E2;
+  --btn-secondary-bg: #475569;
+  --btn-secondary-hover-bg: #64748B;
+
+  /* Legacy aliases */
+  --primary-bg: var(--ink);
+  --secondary-bg: var(--paper);
+  --tertiary-bg: var(--paper);
+  --border: var(--rule);
+  --border-strong: var(--rule);
+  --hover: var(--rule);
+  --hover-strong: var(--rule);
+  --accent: var(--gold);
+  --accent-dim: var(--gold-dim);
+  --accent-soft: rgba(212, 168, 67, 0.12);
+  --accent-glow: rgba(212, 168, 67, 0.25);
+  --success: var(--gain);
+  --success-dim: var(--gain);
+  --success-soft: var(--gain-soft);
+  --danger: var(--loss);
+  --danger-dim: var(--loss);
+  --danger-soft: var(--loss-soft);
+  --warning: var(--gold);
+  --warning-soft: rgba(212, 168, 67, 0.12);
+  --primary-text: var(--text);
+  --secondary-text: var(--muted);
+  --muted-text: var(--muted);
+  --elevation-1: 0 0.0625rem 0.125rem rgba(0,0,0,.06), 0 0.0625rem 0.0625rem rgba(0,0,0,.04);
+  --elevation-2: 0 0.25rem 0.5rem rgba(0,0,0,.08), 0 0.125rem 0.25rem rgba(0,0,0,.06);
+  --elevation-3: 0 0.75rem 1.5rem rgba(0,0,0,.1), 0 0.25rem 0.5rem rgba(0,0,0,.08);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
