@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LAGO</string>
+    <string name="title_activity_main">LAGO</string>
+    <string name="package_name">com.james530.lago</string>
+    <string name="custom_url_scheme">com.james530.lago</string>
+</resources>
