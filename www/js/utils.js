@@ -101,7 +101,8 @@ const Utils = {
     return { valid: true };
   },
 
-  // Format currency with compact notation (K/M/B/T suffixes, supports larger values)
+  // Format currency with compact notation (K/M/B/T suffixes)
+  // ₱500 → ₱500, ₱1,000 → ₱1K, ₱80,000 → ₱80K, ₱1,500,000 → ₱1.5M, ₱1,000,000,000 → ₱1B
   formatCurrencyCompact(amount, currency = this.currentCurrency || 'PHP') {
     const symbols = {
       PHP: '₱',
@@ -112,51 +113,29 @@ const Utils = {
     const symbol = symbols[currency] || '₱';
 
     // Handle negative amounts
-    const isNegative = amount < 0;
+    const sign = amount < 0 ? '-' : '';
     const absAmount = Math.abs(amount);
 
-    // Compact suffixes for thousands, millions, billions, trillions
+    // Below 1,000: show the plain number
+    if (absAmount < 1000) {
+      return `${sign}${symbol}${absAmount.toLocaleString('en-PH', { maximumFractionDigits: 2 })}`;
+    }
+
+    // Each suffix covers its own range: K = thousands, M = millions, B = billions, T = trillions
     const suffixes = ['K', 'M', 'B', 'T'];
-
-    // Check each suffix (thousands, millions, billions, trillions)
     for (let i = 0; i < suffixes.length; i++) {
-      const threshold = Math.pow(10, (i + 1) * 3);
-      if (absAmount < threshold) {
-        const divisor = Math.pow(10, i * 3);
+      const divisor = Math.pow(1000, i + 1);
+      if (absAmount < divisor * 1000) {
         const value = absAmount / divisor;
-        const formattedValue = value.toFixed(1);
-        const result = isNegative ? `-${symbol}${formattedValue}${suffixes[i] || ''}` : `${symbol}${formattedValue}${suffixes[i] || ''}`;
-        return result;
+        // Skip to the next suffix when rounding would reach 1,000 (e.g. 999,999 → ₱1M, not ₱1000.0K)
+        if (Math.round(value * 10) / 10 >= 1000) continue;
+        const formattedValue = value.toFixed(1).replace(/\.0$/, '');
+        return `${sign}${symbol}${formattedValue}${suffixes[i]}`;
       }
     }
 
-    // For values >= 1 trillion (10^12), use extended suffixes or scientific notation
-    // Quadrillions, Quintillions, Sextillions, Septillions, Octillions, Nonillions, Decillions
-    const extendedSuffixes = ['P', 'Q', 'Q', 'S', 'S', 'O', 'D']; // P=quadrillion, Q=quintillion, Q=sextillion, S=septillion, S=octillion, O=nonillion, D=decillion
-
-    for (let i = 0; i < extendedSuffixes.length; i++) {
-      const threshold = Math.pow(10, 12 + (i + 1) * 3);
-      if (absAmount < threshold) {
-        const divisor = Math.pow(10, 12 + i * 3);
-        const value = absAmount / divisor;
-        const formattedValue = value.toFixed(1);
-        const result = isNegative ? `-${symbol}${formattedValue}${extendedSuffixes[i]}` : `${symbol}${formattedValue}${extendedSuffixes[i]}`;
-        return result;
-      }
-    }
-
-    // For extremely large values beyond decillions, use scientific notation
-    // Calculate the exponent to determine the power of 10
-    const exponent = Math.floor(Math.log10(absAmount));
-    const mantissa = absAmount / Math.pow(10, exponent);
-
-    // Use readable scientific notation: ₱9.00 × 10^26
-    const formattedMantissa = mantissa.toFixed(2);
-    const exponentStr = exponent.toString();
-
-    // Build the result with proper negative sign
-    const sign = isNegative ? '-' : '';
-    return `${sign}${symbol}${formattedMantissa} × 10^${exponentStr}`;
+    // Beyond trillions: show the full number so the value is never misleading
+    return `${sign}${symbol}${absAmount.toLocaleString('en-PH', { maximumFractionDigits: 2 })}`;
   },
 
   // Format date
