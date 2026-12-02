@@ -68,6 +68,97 @@ const Utils = {
     return `${symbol}${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   },
 
+  // Maximum allowed amount: ₱999,999,999.99
+  MAX_AMOUNT: 999999999.99,
+
+  // Validate amount is within acceptable range
+  validateAmount(amount, currency = this.currentCurrency || 'PHP') {
+    if (typeof amount !== 'number' || isNaN(amount)) {
+      return {
+        valid: false,
+        message: 'Please enter a valid number'
+      };
+    }
+    if (amount < 0) {
+      return {
+        valid: false,
+        message: 'Amount cannot be negative'
+      };
+    }
+    if (amount > this.MAX_AMOUNT) {
+      const symbols = {
+        PHP: '₱',
+        USD: '$',
+        EUR: '€',
+        GBP: '£'
+      };
+      const symbol = symbols[currency] || '₱';
+      return {
+        valid: false,
+        message: `Amount cannot exceed ${symbol}${this.MAX_AMOUNT.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      };
+    }
+    return { valid: true };
+  },
+
+  // Format currency with compact notation (K/M/B/T suffixes, supports larger values)
+  formatCurrencyCompact(amount, currency = this.currentCurrency || 'PHP') {
+    const symbols = {
+      PHP: '₱',
+      USD: '$',
+      EUR: '€',
+      GBP: '£'
+    };
+    const symbol = symbols[currency] || '₱';
+
+    // Handle negative amounts
+    const isNegative = amount < 0;
+    const absAmount = Math.abs(amount);
+
+    // Compact suffixes for thousands, millions, billions, trillions
+    const suffixes = ['K', 'M', 'B', 'T'];
+
+    // Check each suffix (thousands, millions, billions, trillions)
+    for (let i = 0; i < suffixes.length; i++) {
+      const threshold = Math.pow(10, (i + 1) * 3);
+      if (absAmount < threshold) {
+        const divisor = Math.pow(10, i * 3);
+        const value = absAmount / divisor;
+        const formattedValue = value.toFixed(1);
+        const result = isNegative ? `-${symbol}${formattedValue}${suffixes[i] || ''}` : `${symbol}${formattedValue}${suffixes[i] || ''}`;
+        return result;
+      }
+    }
+
+    // For values >= 1 trillion (10^12), use extended suffixes or scientific notation
+    // Quadrillions, Quintillions, Sextillions, Septillions, Octillions, Nonillions, Decillions
+    const extendedSuffixes = ['P', 'Q', 'Q', 'S', 'S', 'O', 'D']; // P=quadrillion, Q=quintillion, Q=sextillion, S=septillion, S=octillion, O=nonillion, D=decillion
+
+    for (let i = 0; i < extendedSuffixes.length; i++) {
+      const threshold = Math.pow(10, 12 + (i + 1) * 3);
+      if (absAmount < threshold) {
+        const divisor = Math.pow(10, 12 + i * 3);
+        const value = absAmount / divisor;
+        const formattedValue = value.toFixed(1);
+        const result = isNegative ? `-${symbol}${formattedValue}${extendedSuffixes[i]}` : `${symbol}${formattedValue}${extendedSuffixes[i]}`;
+        return result;
+      }
+    }
+
+    // For extremely large values beyond decillions, use scientific notation
+    // Calculate the exponent to determine the power of 10
+    const exponent = Math.floor(Math.log10(absAmount));
+    const mantissa = absAmount / Math.pow(10, exponent);
+
+    // Use readable scientific notation: ₱9.00 × 10^26
+    const formattedMantissa = mantissa.toFixed(2);
+    const exponentStr = exponent.toString();
+
+    // Build the result with proper negative sign
+    const sign = isNegative ? '-' : '';
+    return `${sign}${symbol}${formattedMantissa} × 10^${exponentStr}`;
+  },
+
   // Format date
   formatDate(dateString) {
     const date = new Date(dateString);
@@ -144,6 +235,178 @@ const Utils = {
   getYearEnd() {
     const date = new Date();
     return new Date(date.getFullYear(), 11, 31).toISOString().split('T')[0];
+  },
+
+  // Validate a date string is valid YYYY-MM-DD format
+  validateDate(dateString) {
+    // Check if it's a string and matches YYYY-MM-DD format
+    if (typeof dateString !== 'string') {
+      return {
+        valid: false,
+        message: 'Date must be a valid date string'
+      };
+    }
+
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!datePattern.test(dateString)) {
+      return {
+        valid: false,
+        message: 'Date must be in YYYY-MM-DD format'
+      };
+    }
+
+    // Parse the date components
+    const parts = dateString.split('-');
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10);
+    const day = parseInt(parts[2], 10);
+
+    // Check for valid month
+    if (month < 1 || month > 12) {
+      return {
+        valid: false,
+        message: 'Month must be between 01 and 12'
+      };
+    }
+
+    // Check for valid day
+    if (day < 1 || day > 31) {
+      return {
+        valid: false,
+        message: 'Day must be between 01 and 31'
+      };
+    }
+
+    // Check for days in month (accounting for leap years)
+    const daysInMonth = new Date(year, month, 0).getDate();
+    if (day > daysInMonth) {
+      return {
+        valid: false,
+        message: `Day must be between 01 and ${daysInMonth} for the selected month`
+      };
+    }
+
+    // Check if it's a valid date object (catches invalid dates like Feb 30)
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return {
+        valid: false,
+        message: 'Invalid date'
+      };
+    }
+
+    return { valid: true };
+  },
+
+  // Validate a transaction record before saving
+  validateTransaction(transaction) {
+    if (!transaction || typeof transaction !== 'object' || Array.isArray(transaction)) {
+      return { valid: false, errors: ['Transaction must be an object'] };
+    }
+
+    const errors = [];
+
+    if (typeof transaction.id !== 'string' || transaction.id.trim() === '') {
+      errors.push('Transaction ID is required');
+    }
+    if (transaction.type !== 'income' && transaction.type !== 'expense') {
+      errors.push('Transaction type must be "income" or "expense"');
+    }
+    if (typeof transaction.categoryId !== 'string' || transaction.categoryId.trim() === '') {
+      errors.push('Transaction category is required');
+    }
+    if (transaction.description !== undefined && typeof transaction.description !== 'string') {
+      errors.push('Transaction description must be a string');
+    }
+    if (typeof transaction.amount !== 'number' || !isFinite(transaction.amount) || transaction.amount < 0 || transaction.amount > this.MAX_AMOUNT) {
+      errors.push('Transaction amount must be a valid number');
+    }
+    if (!this.validateDate(transaction.date).valid) {
+      errors.push('Transaction date must be a valid date (YYYY-MM-DD)');
+    }
+
+    return { valid: errors.length === 0, errors };
+  },
+
+  // Validate a budget record before saving
+  validateBudget(budget) {
+    if (!budget || typeof budget !== 'object' || Array.isArray(budget)) {
+      return { valid: false, errors: ['Budget must be an object'] };
+    }
+
+    const errors = [];
+
+    if (typeof budget.id !== 'string' || budget.id.trim() === '') {
+      errors.push('Budget ID is required');
+    }
+    if (typeof budget.categoryId !== 'string' || budget.categoryId.trim() === '') {
+      errors.push('Budget category is required');
+    }
+    if (typeof budget.amount !== 'number' || !isFinite(budget.amount) || budget.amount < 0 || budget.amount > this.MAX_AMOUNT) {
+      errors.push('Budget amount must be a valid number');
+    }
+    if (!['weekly', 'monthly', 'yearly'].includes(budget.period)) {
+      errors.push('Budget period must be "weekly", "monthly", or "yearly"');
+    }
+    if (budget.name !== undefined && typeof budget.name !== 'string') {
+      errors.push('Budget name must be a string');
+    }
+
+    return { valid: errors.length === 0, errors };
+  },
+
+  // Validate a category record before saving
+  validateCategory(category) {
+    if (!category || typeof category !== 'object' || Array.isArray(category)) {
+      return { valid: false, errors: ['Category must be an object'] };
+    }
+
+    const errors = [];
+
+    if (typeof category.id !== 'string' || category.id.trim() === '') {
+      errors.push('Category ID is required');
+    }
+    if (typeof category.name !== 'string' || category.name.trim() === '') {
+      errors.push('Category name is required');
+    }
+    if (category.type !== 'income' && category.type !== 'expense') {
+      errors.push('Category type must be "income" or "expense"');
+    }
+    if (category.icon !== undefined && typeof category.icon !== 'string') {
+      errors.push('Category icon must be a string');
+    }
+    if (category.color !== undefined && typeof category.color !== 'string') {
+      errors.push('Category color must be a string');
+    }
+
+    return { valid: errors.length === 0, errors };
+  },
+
+  // Validate settings object
+  // Valid themes: 'dark', 'light', 'system'
+  // Valid currencies: 'PHP', 'USD', 'EUR', 'GBP'
+  validateSettings(settings) {
+    const errors = [];
+
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+      return {
+        valid: false,
+        errors: ['Settings must be an object']
+      };
+    }
+
+    if (settings.theme !== undefined && !['dark', 'light', 'system'].includes(settings.theme)) {
+      errors.push('Theme must be "dark", "light", or "system"');
+    }
+
+    if (settings.currency !== undefined && !['PHP', 'USD', 'EUR', 'GBP'].includes(settings.currency)) {
+      errors.push('Currency must be "PHP", "USD", "EUR", or "GBP"');
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors: errors
+    };
   },
 
   // Filter transactions by date range

@@ -57,6 +57,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
+  min-width: 0;
+}
+
+.category-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 48rem) {
@@ -143,6 +149,9 @@
   font-size: var(--text-xs);
   font-weight: 600;
   margin: 0 0 var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (min-width: 48rem) {

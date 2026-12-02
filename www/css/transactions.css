@@ -99,6 +99,9 @@
   font-size: var(--text-lg);
   font-weight: 500;
   color: var(--primary-text);
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 #detail-description {

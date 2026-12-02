@@ -35,9 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totalRemaining = totalBudgeted - totalSpent;
 
-    const formattedBudgeted = Utils.formatCurrency(totalBudgeted);
-    const formattedSpent = Utils.formatCurrency(totalSpent);
-    const formattedRemaining = Utils.formatCurrency(totalRemaining);
+    const formattedBudgeted = Utils.formatCurrencyCompact(totalBudgeted);
+    const formattedSpent = Utils.formatCurrencyCompact(totalSpent);
+    const formattedRemaining = Utils.formatCurrencyCompact(totalRemaining);
 
     const totalBudgetedEl = document.getElementById('total-budgeted');
     const totalSpentEl = document.getElementById('total-spent');
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="budget-card">
           <div class="budget-card-header">
             <div class="budget-card-info">
-              <h3>${category?.name || 'Unknown Category'}</h3>
+              <h3>${budget.name || category?.name || 'Unknown Category'}</h3>
               <span class="category">${budget.period.charAt(0).toUpperCase() + budget.period.slice(1)}</span>
             </div>
             <div class="budget-card-actions">
@@ -89,8 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="budget-progress-bar ${progressClass}" style="width: ${Math.min(percentage, 100)}%"></div>
           </div>
           <div class="budget-card-footer">
-            <span class="spent" title="${Utils.formatCurrency(spent)}">Spent: ${Utils.formatCurrency(spent)}</span>
-            <span class="remaining" title="${remaining >= 0 ? Utils.formatCurrency(remaining) : '-' + Utils.formatCurrency(Math.abs(remaining))}">${remaining >= 0 ? 'Remaining' : 'Over'}: ${Utils.formatCurrency(Math.abs(remaining))}</span>
+            <span class="spent" title="${Utils.formatCurrencyCompact(spent)}">Spent: ${Utils.formatCurrencyCompact(spent)}</span>
+            <span class="remaining" title="${remaining >= 0 ? Utils.formatCurrencyCompact(remaining) : '-' + Utils.formatCurrencyCompact(Math.abs(remaining))}">${remaining >= 0 ? 'Remaining' : 'Over'}: ${Utils.formatCurrencyCompact(Math.abs(remaining))}</span>
           </div>
         </div>
       `;
@@ -141,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.reset();
     document.getElementById('budget-id').value = '';
+    document.getElementById('budget-name').value = '';
     populateCategorySelect(categories);
 
     if (budgetId) {
@@ -148,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const budget = Storage.getBudgets().find(b => b.id === budgetId);
       if (budget) {
         document.getElementById('budget-id').value = budget.id;
+        document.getElementById('budget-name').value = budget.name || '';
         document.getElementById('budget-amount').value = budget.amount;
         document.getElementById('budget-period').value = budget.period;
         budgetCategory.value = budget.categoryId;
@@ -200,13 +202,64 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    // Note: Budgets use category selection via dropdown, no name input. Auto-capitalize not applicable here.
+    const nameInput = document.getElementById('budget-name');
+    const budgetName = nameInput.value.trim();
+    const amountInput = document.getElementById('budget-amount');
+    const amount = parseFloat(amountInput.value);
+    const selectedPeriod = document.getElementById('budget-period').value;
+
+    // Validate name is not empty or whitespace-only
+    if (!budgetName) {
+      Utils.showNotification('Budget name cannot be empty', 'error');
+      nameInput.focus();
+      return;
+    }
+
+    // Validate amount
+    const amountValidation = Utils.validateAmount(amount);
+    if (!amountValidation.valid) {
+      Utils.showNotification(amountValidation.message, 'error');
+      amountInput.focus();
+      return;
+    }
+
+    // Validate category exists
+    const selectedCategoryId = budgetCategory.value;
+    const categories = Storage.getCategories();
+    const categoryExists = Utils.getCategoryById(categories, selectedCategoryId);
+    if (!categoryExists) {
+      Utils.showNotification('Please select a valid category', 'error');
+      budgetCategory.focus();
+      return;
+    }
+
+    // Check for duplicate budget (same category and period)
+    const budgets = Storage.getBudgets();
+    const isDuplicate = budgets.some(b =>
+      b.categoryId === selectedCategoryId &&
+      b.period === selectedPeriod &&
+      (!editingBudgetId || b.id !== editingBudgetId)
+    );
+    if (isDuplicate) {
+      Utils.showNotification(`You already have a ${selectedPeriod} budget for ${categoryExists.name}`, 'error');
+      budgetCategory.focus();
+      return;
+    }
+
     const budget = {
-      id: editingBudgetId || Utils.generateId(),
-      categoryId: budgetCategory.value,
-      amount: parseFloat(document.getElementById('budget-amount').value),
-      period: document.getElementById('budget-period').value
+      id: editingBudgetId || Storage.generateUniqueId('budget'),
+      categoryId: selectedCategoryId,
+      amount: amount,
+      period: selectedPeriod,
+      name: budgetName
     };
+
+    // Use shared validation utility
+    const validation = Utils.validateBudget(budget);
+    if (!validation.valid) {
+      Utils.showNotification(validation.errors.join(', '), 'error');
+      return;
+    }
 
     if (editingBudgetId) {
       Storage.updateBudget(editingBudgetId, budget);

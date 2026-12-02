@@ -36,19 +36,49 @@ document.addEventListener('DOMContentLoaded', () => {
       theme: themeSelect.value,
       currency: currencySelect.value
     };
+
+    const validation = Utils.validateSettings(settings);
+    if (!validation.valid) {
+      Utils.showNotification(validation.errors.join(', '), 'error');
+      return;
+    }
+
     Storage.saveSettings(settings);
     applyTheme(settings.theme);
     Utils.setCurrency(settings.currency);
     Utils.showNotification('Settings saved', 'success');
   }
 
-  function exportData() {
+  async function exportData() {
     const data = Storage.exportData();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const jsonString = JSON.stringify(data, null, 2);
+    const fileName = `lago-backup-${Utils.getToday()}.json`;
+
+    // Try native share first (works on Capacitor and mobile browsers with Web Share API)
+    if (navigator.canShare && navigator.canShare({ files: [] })) {
+      try {
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+
+        await navigator.share({
+          title: 'LAGO Backup',
+          text: 'Your LAGO budget backup file',
+          files: [file]
+        });
+        Utils.showNotification('Data exported successfully', 'success');
+        return;
+      } catch (shareError) {
+        // Fall through to download fallback
+        console.log('Share failed, falling back to download:', shareError);
+      }
+    }
+
+    // Fallback: Desktop download via anchor click
+    const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lago-backup-${Utils.getToday()}.json`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
     Utils.showNotification('Data exported successfully', 'success');
@@ -105,21 +135,47 @@ document.addEventListener('DOMContentLoaded', () => {
     importFile.click();
   }
 
-  function handleImport(event) {
+  async function handleImport(event) {
     const file = event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
         const data = JSON.parse(e.target.result);
-        if (!Storage.validateImportData(data)) {
-          Utils.showNotification('Invalid backup file — existing data was not changed', 'error');
+        const validation = await Storage.validateImportData(data, {
+          checkDuplicates: true,
+          currentData: Storage.exportData()
+        });
+
+        if (!validation.valid) {
+          const errorDetails = validation.errors.join(', ');
+          Utils.showNotification(`Invalid backup file: ${errorDetails}`, 'error');
+          event.target.value = '';
           return;
         }
-        const confirmed = confirm('Importing will replace your current transactions, budgets, categories, and settings. Continue?');
-        if (!confirmed) return;
-        if (Storage.importData(data)) {
+
+        // Show conflict summary if there are duplicates
+        if (validation.conflicts && validation.conflicts.length > 0) {
+          const conflictSummary = validation.conflicts.map(c =>
+            `${c.type}: ${c.count} duplicate ID(s)`
+          ).join('; ');
+          if (!confirm(`Found duplicate IDs in backup:\n${conflictSummary}\n\nExisting data will be replaced. Continue?`)) {
+            event.target.value = '';
+            return;
+          }
+        }
+
+        const confirmed = confirm('Importing will replace your current transactions, budgets, categories, and settings. A backup will be created. Continue?');
+        if (!confirmed) {
+          event.target.value = '';
+          return;
+        }
+
+        // Create backup before restore
+        Storage.createBackup();
+
+        if (await Storage.importData(data)) {
           Utils.showNotification('Data imported successfully', 'success');
           window.dispatchEvent(new CustomEvent('lago-data-changed'));
           loadSettings(); // Reload settings in case they changed

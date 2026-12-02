@@ -138,15 +138,40 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     const categoryNameEl = document.getElementById('category-name');
+    const categoryIconEl = document.getElementById('category-icon');
+    const categoryColorEl = document.getElementById('category-color');
     const categoryName = Utils.toTitleCase(categoryNameEl.value.trim());
+    const categoryIcon = categoryIconEl.value.trim() || 'other';
+    const categoryColor = categoryColorEl.value.trim() || (editingCategory.type === 'income' ? '#22C55E' : '#EF4444');
+
+    // Validate category name
+    if (!categoryName) {
+      Utils.showNotification('Category name cannot be empty', 'error');
+      categoryNameEl.focus();
+      return;
+    }
+
+    // Validate icon is not empty
+    if (!categoryIcon) {
+      Utils.showNotification('Please select an icon', 'error');
+      categoryIconEl.focus();
+      return;
+    }
 
     const category = {
-      id: editingCategory.id || Utils.generateId(),
+      id: editingCategory.id || Storage.generateUniqueId('category'),
       name: categoryName,
-      icon: document.getElementById('category-icon').value,
-      color: document.getElementById('category-color').value,
+      icon: categoryIcon,
+      color: categoryColor,
       type: editingCategory.type
     };
+
+    // Client-side validation
+    const validation = Utils.validateCategory(category);
+    if (!validation.valid) {
+      Utils.showNotification(validation.errors.join(', '), 'error');
+      return;
+    }
 
     if (editingCategory.id) {
       Storage.updateCategory(editingCategory.type, editingCategory.id, category);

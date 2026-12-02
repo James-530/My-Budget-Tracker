@@ -139,14 +139,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const categoryNameEl = document.getElementById('category-name');
     const categoryName = Utils.toTitleCase(categoryNameEl.value.trim());
+    const iconValue = document.getElementById('category-icon').value;
+    const colorValue = document.getElementById('category-color').value;
+
+    // Validate category name is not empty
+    if (!categoryName) {
+      Utils.showNotification('Category name cannot be empty', 'error');
+      categoryNameEl.focus();
+      return;
+    }
 
     const category = {
-      id: editingCategory.id || Utils.generateId(),
+      id: editingCategory.id || Storage.generateUniqueId('category'),
       name: categoryName,
-      icon: document.getElementById('category-icon').value,
-      color: document.getElementById('category-color').value,
+      icon: iconValue,
+      color: colorValue,
       type: editingCategory.type
     };
+
+    // Use shared validation utility
+    const validation = Utils.validateCategory(category);
+    if (!validation.valid) {
+      Utils.showNotification(validation.errors.join(', '), 'error');
+      return;
+    }
 
     if (editingCategory.id) {
       Storage.updateCategory(editingCategory.type, editingCategory.id, category);

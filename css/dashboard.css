@@ -82,6 +82,9 @@
   line-height: 1.1;
   color: var(--primary-text);
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Color-coded stat values based on type:
@@ -108,6 +111,16 @@
 .stat-value.remaining,
 .stat-value.remaining-net {
   color: var(--warning);
+}
+
+/* Mobile: allow wrapping for compact currency values */
+@media (max-width: 48rem) {
+  .stat-item .stat-value {
+    font-size: var(--text-xl);
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Combined stat card styling - a single card with internal 2x2 grid for 4 stat items */
@@ -284,6 +297,15 @@
 .dashboard-grid .breakdown-card .transaction-date {
   font-family: var(--font-mono);
   white-space: normal;
+}
+
+/* Mobile: date below category in recent transactions */
+@media (max-width: 48rem) {
+  .dashboard-grid .breakdown-card .transaction-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
 }
 
 .dashboard-grid .breakdown-card .transaction-amount {

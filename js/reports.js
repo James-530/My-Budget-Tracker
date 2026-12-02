@@ -44,10 +44,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totals = Utils.calculateTotals(filtered);
 
-    // Update summary cards
-    document.getElementById('report-income').textContent = Utils.formatCurrency(totals.income);
-    document.getElementById('report-expenses').textContent = Utils.formatCurrency(totals.expenses);
-    document.getElementById('report-savings').textContent = Utils.formatCurrency(totals.balance);
+    // Update summary cards with compact formatting for dashboard overview
+    document.getElementById('report-income').textContent = Utils.formatCurrencyCompact(totals.income);
+    document.getElementById('report-expenses').textContent = Utils.formatCurrencyCompact(totals.expenses);
+    document.getElementById('report-savings').textContent = Utils.formatCurrencyCompact(totals.balance);
     document.getElementById('report-savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
 
     // Render charts
@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
               label: (context) => {
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                 const percentage = ((context.raw / total) * 100).toFixed(1);
-                return `${context.label}: ${Utils.formatCurrency(context.raw)} (${percentage}%)`;
+                return `${context.label}: ${Utils.formatCurrencyCompact(context.raw)} (${percentage}%)`;
               }
             }
           }
@@ -218,7 +218,19 @@ document.addEventListener('DOMContentLoaded', () => {
           },
           y: {
             grid: { color: '#1F2937' },
-            ticks: { color: '#9CA3AF', font: { size: 11 } }
+            ticks: { color: '#9CA3AF', font: { size: 11 } },
+            callbacks: {
+              label: (value) => Utils.formatCurrencyCompact(value)
+            }
+          }
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                return `${context.dataset.label}: ${Utils.formatCurrencyCompact(context.raw)}`;
+              }
+            }
           }
         }
       }

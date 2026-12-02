@@ -171,6 +171,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+#reports-dashboard-grid .summary-card > * {
+  min-width: 0;
 }
 
 #reports-dashboard-grid .summary-card h3 {
@@ -191,6 +197,9 @@
   line-height: 1.1;
   color: var(--primary-text);
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Color-coded stat values based on type:
@@ -227,6 +236,9 @@
 @media (max-width: 48rem) {
   #reports-dashboard-grid .summary-card .stat-value {
     font-size: var(--text-xl);
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -308,6 +320,11 @@
   border-bottom: none;
 }
 
+/* Transaction details - allow wrapping for mobile */
+.breakdown-card .transaction-details {
+  min-width: 0;
+}
+
 .breakdown-card .empty-state {
   padding: var(--space-8);
   text-align: center;
@@ -374,4 +391,27 @@
   font-size: var(--text-lg);
   font-weight: 500;
   color: var(--primary-text);
+}
+
+/* Mobile: allow wrapping for breakdown transaction items */
+@media (max-width: 48rem) {
+  .breakdown-card .transaction-item {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .breakdown-card .transaction-icon {
+    align-self: flex-start;
+  }
+
+  .breakdown-card .transaction-details {
+    flex: 1;
+  }
+
+  .breakdown-card .transaction-amount {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+  }
 }

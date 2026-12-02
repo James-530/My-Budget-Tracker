@@ -82,6 +82,13 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--muted-text);
+  min-width: 0;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.setting-item {
+  min-width: 0;
 }
 
 .setting-control {

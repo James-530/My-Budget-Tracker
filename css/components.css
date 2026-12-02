@@ -202,11 +202,26 @@
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--primary-text);
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Mobile: allow wrapping for compact currency values */
+@media (max-width: 48rem) {
+  .stat-value {
+    font-size: var(--text-xl);
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    max-width: none;
+  }
 }
 
 /* Chart Container */
@@ -330,6 +345,11 @@
   min-width: 0;
 }
 
+/* Transaction list flex items must not overflow */
+.transaction-item {
+  min-width: 0;
+}
+
 .transaction-description {
   font-size: var(--text-base);
   font-weight: 500;
@@ -364,6 +384,17 @@
   white-space: nowrap;
   flex-shrink: 0;
   font-family: var(--font-mono);
+  min-width: 0;
+}
+
+/* Mobile: allow wrapping for transaction amounts */
+@media (max-width: 48rem) {
+  .transaction-amount {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+  }
 }
 
 .transaction-amount.income { color: var(--success); }
@@ -691,6 +722,9 @@ tr:last-child td {
 
   .detail-item p {
     font-size: var(--text-base);
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 }
 

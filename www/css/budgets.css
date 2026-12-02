@@ -63,6 +63,12 @@
   grid-template-columns: 1fr;
   gap: var(--space-3);
   margin-bottom: var(--space-6);
+  min-width: 0;
+}
+
+.budget-summary-cards > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 48rem) {
@@ -106,6 +112,12 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.budget-cards > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 48rem) {
@@ -154,11 +166,17 @@
   margin: 0 0 var(--space-1);
   font-size: var(--text-lg);
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .budget-card-info .category {
   font-size: var(--text-sm);
   color: var(--secondary-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .budget-card-actions {
@@ -261,6 +279,16 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Mobile: allow wrapping for compact currency values */
+@media (max-width: 48rem) {
+  .budget-summary-cards .stat-value {
+    font-size: var(--text-xl);
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
 }
 
 .budget-summary-cards .stat-value.budgeted {

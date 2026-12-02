@@ -17,10 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const categories = Storage.getCategories();
     const totals = Utils.calculateTotals(transactions);
 
-    // Update stat cards
-    document.getElementById('total-income').textContent = Utils.formatCurrency(totals.income);
-    document.getElementById('total-expenses').textContent = Utils.formatCurrency(totals.expenses);
-    document.getElementById('balance').textContent = Utils.formatCurrency(totals.balance);
+    // Update stat cards with compact formatting for dashboard overview
+    document.getElementById('total-income').textContent = Utils.formatCurrencyCompact(totals.income);
+    document.getElementById('total-expenses').textContent = Utils.formatCurrencyCompact(totals.expenses);
+    document.getElementById('balance').textContent = Utils.formatCurrencyCompact(totals.balance);
     document.getElementById('savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
 
     // Render charts
@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
               label: (context) => {
                 const total = context.dataset.data.reduce((a, b) => a + b, 0);
                 const percentage = ((context.raw / total) * 100).toFixed(1);
-                return `${context.label}: ${Utils.formatCurrency(context.raw)} (${percentage}%)`;
+                return `${context.label}: ${Utils.formatCurrencyCompact(context.raw)} (${percentage}%)`;
               }
             }
           }
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ctx.fillStyle = text;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(Utils.formatCurrency(total), width / 2, height / 2 - 5);
+          ctx.fillText(Utils.formatCurrencyCompact(total), width / 2, height / 2 - 5);
           ctx.font = `400 ${Math.min(width, height) * 0.05}px ${fontUI}`;
           ctx.fillStyle = muted;
           ctx.fillText('TOTAL EXPENSES', width / 2, height / 2 + Math.min(width, height) * 0.1);
@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bodyFont: { family: fontUI, size: 11 },
             callbacks: {
               label: (context) => {
-                return `${context.dataset.label}: ${Utils.formatCurrency(context.raw)}`;
+                return `${context.dataset.label}: ${Utils.formatCurrencyCompact(context.raw)}`;
               }
             }
           }
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
           y: {
             grid: { color: rule },
             ticks: { color: muted, font: { size: 11, family: fontUI },
-              callback: (value) => Utils.formatCurrency(value) }
+              callback: (value) => Utils.formatCurrencyCompact(value) }
           }
         },
         animation: {
@@ -267,8 +267,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="transaction-details">
             <div class="transaction-description">${Utils.escapeHtml(t.description)}</div>
             <div class="transaction-meta">
-              <span class="transaction-category">${category?.name || 'Unknown'}</span>
               <span class="transaction-date">${Utils.formatDate(t.date)}</span>
+              <span class="transaction-category">${category?.name || 'Unknown'}</span>
             </div>
           </div>
           <div class="transaction-amount ${typeClass}">${sign}${Utils.formatCurrency(t.amount)}</div>

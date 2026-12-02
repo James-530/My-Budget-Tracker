@@ -228,15 +228,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const descriptionEl = document.getElementById('trans-description');
     const description = Utils.toTitleCase(descriptionEl.value.trim());
+    const amountInput = document.getElementById('trans-amount');
+    const amount = parseFloat(amountInput.value);
+    const dateInput = document.getElementById('trans-date');
+    const dateValue = dateInput.value;
 
+    // Validate amount
+    const amountValidation = Utils.validateAmount(amount);
+    if (!amountValidation.valid) {
+      Utils.showNotification(amountValidation.message, 'error');
+      amountInput.focus();
+      return;
+    }
+
+    // Validate date
+    const dateValidation = Utils.validateDate(dateValue);
+    if (!dateValidation.valid) {
+      Utils.showNotification(dateValidation.message, 'error');
+      dateInput.focus();
+      return;
+    }
+
+    // Use shared validation utility
     const transaction = {
-      id: editingTransactionId || Utils.generateId(),
+      id: editingTransactionId || Storage.generateUniqueId('transaction'),
       type: transType.value,
       categoryId: transCategory.value,
       description: description,
-      amount: parseFloat(document.getElementById('trans-amount').value),
-      date: document.getElementById('trans-date').value
+      amount: amount,
+      date: dateValue
     };
+
+    const validation = Utils.validateTransaction(transaction);
+    if (!validation.valid) {
+      Utils.showNotification(validation.errors.join(', '), 'error');
+      return;
+    }
 
     if (editingTransactionId) {
       Storage.updateTransaction(editingTransactionId, transaction);
