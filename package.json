@@ -9,6 +9,8 @@
   "dependencies": {
     "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "agent-cli-detector": "^0.1.8",
     "ansi-regex": "^5.0.1",
     "ansi-styles": "^4.3.0",

@@ -80,6 +80,10 @@ document.addEventListener('DOMContentLoaded', () => {
     populateCategoryFilter(categories, type);
 
     if (transactions.length === 0) {
+      // Reset date filter to today on empty state (prevents blank issue on mobile)
+      if (dateFilter) {
+        dateFilter.value = Utils.getToday();
+      }
       const mobileList = document.getElementById('mobile-transactions-list');
       if (mobileList) {
         mobileList.innerHTML = '<p class="empty-state">No transactions yet</p>';

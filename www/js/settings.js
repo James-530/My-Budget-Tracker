@@ -52,10 +52,48 @@ document.addEventListener('DOMContentLoaded', () => {
   async function exportData() {
     const data = Storage.exportData();
     const jsonString = JSON.stringify(data, null, 2);
-    const fileName = `lago-backup-${Utils.getToday()}.json`;
+    const fileName = `LAGO-backup.json`;
 
-    // Try native share first (works on Capacitor and mobile browsers with Web Share API)
-    if (navigator.canShare && navigator.canShare({ files: [] })) {
+    // Check if running in Capacitor environment (Android APK)
+    const isCapacitor = window.Capacitor?.isNativePlatform?.() ?? false;
+
+    if (isCapacitor) {
+      // Use Capacitor Filesystem to write file to cache, then share via Share plugin
+      try {
+        const { Filesystem } = window.Capacitor.Plugins;
+        const base64Data = btoa(jsonString);
+        const result = await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: 'Cache'
+        });
+
+        // Share the file using Capacitor Share plugin
+        const { Share } = window.Capacitor.Plugins;
+        await Share.share({
+          title: 'LAGO Backup',
+          url: result.uri,
+          dialogTitle: 'Share your LAGO backup'
+        });
+        Utils.showNotification('Data exported successfully', 'success');
+        return;
+      } catch (error) {
+        // Handle cancellation gracefully - user may have closed share sheet
+        if (error.name === 'ShareError' && error.message === 'ActivityCanceled') {
+          Utils.showNotification('Share cancelled', 'error');
+          return;
+        }
+        console.error('Capacitor export failed:', error);
+        // Fall through to browser fallback on other errors
+      }
+    }
+
+    // Try native share on mobile browsers with Web Share API support
+    const isMobileShareSupported = navigator.canShare &&
+      typeof navigator.files !== 'undefined' &&
+      navigator.canShare({ files: [] });
+
+    if (isMobileShareSupported) {
       try {
         const blob = new Blob([jsonString], { type: 'application/json' });
         const file = new File([blob], fileName, { type: 'application/json' });
@@ -68,12 +106,11 @@ document.addEventListener('DOMContentLoaded', () => {
         Utils.showNotification('Data exported successfully', 'success');
         return;
       } catch (shareError) {
-        // Fall through to download fallback
-        console.log('Share failed, falling back to download:', shareError);
+        console.log('Share failed, falling back to download:', shareError.name, shareError.message);
       }
     }
 
-    // Fallback: Desktop download via anchor click
+    // Fallback: Desktop download via anchor click (also used on mobile if share fails)
     const blob = new Blob([jsonString], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
