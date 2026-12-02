@@ -49,37 +49,52 @@ document.addEventListener('DOMContentLoaded', () => {
     Utils.showNotification('Settings saved', 'success');
   }
 
+  // Check if running in Capacitor environment (Android APK)
+  function isCapacitorAndroid() {
+    return window.Capacitor?.isNativePlatform?.() ?? false;
+  }
+
+  // Write file to app cache via Capacitor, then open the Android share sheet
+  async function shareViaCapacitor(fileName, base64Data) {
+    const { Filesystem, Share } = window.Capacitor.Plugins;
+    const result = await Filesystem.writeFile({
+      path: fileName,
+      data: base64Data,
+      directory: 'Cache'
+    });
+    await Share.share({
+      title: 'LAGO Export',
+      url: result.uri,
+      dialogTitle: 'Share LAGO export'
+    });
+  }
+
+  // Unicode-safe base64 (plain btoa fails on characters outside Latin-1)
+  function toBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    bytes.forEach(b => { binary += String.fromCharCode(b); });
+    return btoa(binary);
+  }
+
+  // User closed the share sheet (Capacitor rejects "Share canceled", Web Share throws AbortError)
+  function isShareCancel(error) {
+    return error?.message?.includes('canceled') || error?.name === 'AbortError';
+  }
+
   async function exportData() {
     const data = Storage.exportData();
     const jsonString = JSON.stringify(data, null, 2);
     const fileName = `LAGO-backup.json`;
 
-    // Check if running in Capacitor environment (Android APK)
-    const isCapacitor = window.Capacitor?.isNativePlatform?.() ?? false;
-
-    if (isCapacitor) {
-      // Use Capacitor Filesystem to write file to cache, then share via Share plugin
+    if (isCapacitorAndroid()) {
       try {
-        const { Filesystem } = window.Capacitor.Plugins;
-        const base64Data = btoa(jsonString);
-        const result = await Filesystem.writeFile({
-          path: fileName,
-          data: base64Data,
-          directory: 'Cache'
-        });
-
-        // Share the file using Capacitor Share plugin
-        const { Share } = window.Capacitor.Plugins;
-        await Share.share({
-          title: 'LAGO Backup',
-          url: result.uri,
-          dialogTitle: 'Share your LAGO backup'
-        });
+        await shareViaCapacitor(fileName, toBase64(jsonString));
         Utils.showNotification('Data exported successfully', 'success');
         return;
       } catch (error) {
         // Handle cancellation gracefully - user may have closed share sheet
-        if (error.name === 'ShareError' && error.message === 'ActivityCanceled') {
+        if (isShareCancel(error)) {
           Utils.showNotification('Share cancelled', 'error');
           return;
         }
@@ -121,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Utils.showNotification('Data exported successfully', 'success');
   }
 
-  function exportTransactionsCSV() {
+  async function exportTransactionsCSV() {
     const transactions = Storage.getTransactions();
     const categories = Storage.getCategories();
 
@@ -157,12 +172,29 @@ document.addEventListener('DOMContentLoaded', () => {
       row.map(field => Utils.escapeCsvField(field)).join(',')
     ).join('\n');
 
+    // On Android APK: write to cache and open share sheet
+    const csvFileName = `lago-transactions-${Utils.getToday()}.csv`;
+    if (isCapacitorAndroid()) {
+      try {
+        await shareViaCapacitor(csvFileName, toBase64(csvContent));
+        Utils.showNotification('Transactions exported successfully', 'success');
+        return;
+      } catch (error) {
+        if (isShareCancel(error)) {
+          Utils.showNotification('Share cancelled', 'error');
+          return;
+        }
+        console.error('Capacitor CSV export failed:', error);
+        // Fall through to browser fallback
+      }
+    }
+
     // Create and download the CSV file
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lago-transactions-${Utils.getToday()}.csv`;
+    a.download = csvFileName;
     a.click();
     URL.revokeObjectURL(url);
     Utils.showNotification('Transactions exported successfully', 'success');
@@ -282,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${Utils.formatDate(dateRange.start)} - ${Utils.formatDate(dateRange.end)}`;
   }
 
-  function exportPDF() {
+  async function exportPDF() {
     const dateRange = getPDFDateRange();
     const periodLabel = formatPeriodLabel(dateRange);
     const currency = Utils.currentCurrency || 'PHP';
@@ -529,6 +561,23 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `${pdfStartDate.value}_to_${pdfEndDate.value}`
       : exportPeriodSelect.value;
     const filename = `lago-report-${periodStr}-${Utils.getToday()}.pdf`;
+
+    // On Android APK: jsPDF produces raw bytes, convert to base64 and share
+    if (isCapacitorAndroid()) {
+      try {
+        const raw = doc.output('datauristring');
+        await shareViaCapacitor(filename, raw.split(',')[1]);
+        Utils.showNotification('PDF report exported successfully', 'success');
+        return;
+      } catch (error) {
+        if (isShareCancel(error)) {
+          Utils.showNotification('Share cancelled', 'error');
+          return;
+        }
+        console.error('Capacitor PDF export failed:', error);
+        // Fall through to browser fallback
+      }
+    }
 
     doc.save(filename);
     Utils.showNotification('PDF report exported successfully', 'success');

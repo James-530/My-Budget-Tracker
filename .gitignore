@@ -1,0 +1,7 @@
+# Dependencies
+node_modules/
+
+# Android build outputs (also covered by android/.gitignore)
+android/.gradle/
+android/build/
+android/app/build/

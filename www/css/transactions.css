@@ -64,6 +64,15 @@
   box-shadow: 0 0 0 0.1875rem var(--accent-soft);
 }
 
+/* Date input: render for dark scheme so the mm/dd/yyyy placeholder stays visible */
+.filter-group input[type="date"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] .filter-group input[type="date"] {
+  color-scheme: light;
+}
+
 /* Date input calendar picker icon (WebKit) */
 .filter-group input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(65%);
