@@ -31,6 +31,7 @@
   --success: var(--gain);
   --success-soft: var(--gain-soft);
   --danger: var(--loss);
+  --danger-dim: var(--loss);
   --danger-soft: var(--loss-soft);
   --warning: var(--gold);
   --warning-soft: rgba(212, 168, 67, 0.15);
