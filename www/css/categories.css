@@ -56,7 +56,7 @@
 .category-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -68,7 +68,7 @@
 @media (min-width: 48rem) {
   .category-grid {
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
 }
 
@@ -96,11 +96,6 @@
   background: var(--border);
 }
 
-.category-card:hover {
-  transform: translateY(-0.25rem);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--border-strong);
-}
 
 @media (min-width: 48rem) {
   .category-card {
@@ -209,6 +204,3 @@
   background-color: var(--danger-soft);
 }
 
-.category-card:hover .category-icon {
-  transform: scale(1.05);
-}

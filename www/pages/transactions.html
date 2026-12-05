@@ -13,14 +13,28 @@
   <header>
     <div class="header-content">
       <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" class="nav-icon"></i></button>
+      <div class="logo">
+        <div class="logo-chart">
+          <i data-lucide="trending-up" class="logo-icon-main"></i>
+          <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+        </div>
+      </div>
       <h1 class="page-title">Transactions</h1>
       <button class="header-action" id="add-transaction-btn">+ Add</button>
     </div>
   </header>
   <div id="sidebar-container"></div>
+  <div class="fab-dropdown" id="fab-dropdown">
+  <button class="fab" id="add-transaction-btn" aria-label="Add transaction" aria-haspopup="true" aria-expanded="false"><i data-lucide="plus"></i></button>
+  <div class="fab-dropdown-menu" id="fab-dropdown-menu" role="menu" hidden>
+    <button type="button" class="fab-dropdown-item" data-action="add-transaction" role="menuitem">Add Transaction</button>
+    <button type="button" class="fab-dropdown-item" data-action="add-recurring" role="menuitem">Add Recurring Transaction</button>
+  </div>
+</div>
   <main>
     <section class="transactions-header">
       <div class="filter-group" id="filter-group">
+        <input type="search" id="search-filter" placeholder="Search description..." class="search-input" aria-label="Search transactions by description">
         <select id="type-filter" class="select-arrow">
           <option value="all">All Types</option>
           <option value="income">Income</option>
@@ -29,11 +43,28 @@
         <select id="category-filter" class="select-arrow">
           <option value="all">All Categories</option>
         </select>
-        <input type="date" id="date-filter">
+        <div class="date-range-group">
+          <input type="date" id="date-start" placeholder="Start date" aria-label="Start date">
+          <span class="date-separator">to</span>
+          <input type="date" id="date-end" placeholder="End date" aria-label="End date">
+        </div>
+        <button type="button" id="clear-filters" class="btn btn-secondary btn-sm" aria-label="Clear all filters">Clear Filters</button>
+      </div>
+      <!-- Transactions/Recurring Tabs -->
+      <div class="transactions-tabs">
+        <button class="tab-btn active" data-tab="transactions">Transactions</button>
+        <button class="tab-btn" data-tab="recurring">Recurring</button>
+      </div>
+      <div class="recurring-header" id="recurring-header" hidden>
+        <h2>Recurring Transactions</h2>
+        <button type="button" id="generate-due-btn" class="btn btn-secondary">Generate Due</button>
       </div>
     </section>
     <section class="transactions-list">
-      <div class="transaction-list" id="mobile-transactions-list">
+      <div class="transaction-list tab-content active" id="mobile-transactions-list">
+        <!-- Will be populated via JS -->
+      </div>
+      <div class="transaction-list tab-content" id="recurring-transactions-list">
         <!-- Will be populated via JS -->
       </div>
     </section>
@@ -96,7 +127,7 @@
       </div>
       <div class="detail-item">
         <label>Description</label>
-        <p id="detail-description" style="white-space: normal; overflow-wrap: anywhere;"></p>
+        <p id="detail-description"></p>
       </div>
       <div class="detail-item">
         <label>Type</label>
@@ -104,7 +135,7 @@
       </div>
       <div class="detail-item">
         <label>Amount</label>
-        <p id="detail-amount" class="stat-value" style="font-size: 1.25rem;"></p>
+        <p id="detail-amount" class="stat-value"></p>
       </div>
     </div>
     <div class="modal-actions">
@@ -114,11 +145,110 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Add/Edit Recurring Transaction Modal -->
+  <div class="modal-overlay" id="recurring-modal-overlay"></div>
+  <div class="modal" id="recurring-modal">
+    <div class="modal-header">
+      <h2 id="recurring-modal-title">Add Recurring Transaction</h2>
+      <button class="modal-close" id="recurring-modal-close" aria-label="Close"><i data-lucide="x" class="nav-icon"></i></button>
+    </div>
+    <form id="recurring-form">
+      <input type="hidden" id="recurring-id">
+      <div class="form-group">
+        <label for="recurring-type">Type</label>
+        <select id="recurring-type" class="select-arrow" required>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="recurring-category">Category</label>
+        <select id="recurring-category" class="select-arrow" required></select>
+      </div>
+      <div class="form-group">
+        <label for="recurring-description">Description</label>
+        <input type="text" id="recurring-description" placeholder="Enter description" required>
+      </div>
+      <div class="form-group">
+        <label for="recurring-amount">Amount (₱)</label>
+        <input type="number" id="recurring-amount" step="0.01" min="0.01" placeholder="0.00" required>
+      </div>
+      <div class="form-group">
+        <label for="recurring-frequency">Frequency</label>
+        <select id="recurring-frequency" class="select-arrow" required>
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="recurring-start-date">Start Date</label>
+        <input type="date" id="recurring-start-date" required>
+      </div>
+      <div class="form-group">
+        <label for="recurring-end-date">End Date (optional)</label>
+        <input type="date" id="recurring-end-date">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="recurring-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recurring Transaction Details Modal -->
+  <div class="modal-overlay" id="recurring-details-modal-overlay"></div>
+  <div class="modal" id="recurring-details-modal">
+    <div class="modal-header">
+      <h2>Recurring Transaction Details</h2>
+      <button class="modal-close" id="recurring-details-modal-close" aria-label="Close"><i data-lucide="x" class="nav-icon"></i></button>
+    </div>
+    <div class="details-content">
+      <div class="detail-item">
+        <label>Frequency</label>
+        <p id="recurring-detail-frequency"></p>
+      </div>
+      <div class="detail-item">
+        <label>Start Date</label>
+        <p id="recurring-detail-start-date"></p>
+      </div>
+      <div class="detail-item">
+        <label>End Date</label>
+        <p id="recurring-detail-end-date"></p>
+      </div>
+      <div class="detail-item">
+        <label>Next Due</label>
+        <p id="recurring-detail-next-due"></p>
+      </div>
+      <div class="detail-item">
+        <label>Category</label>
+        <p id="recurring-detail-category"></p>
+      </div>
+      <div class="detail-item">
+        <label>Description</label>
+        <p id="recurring-detail-description"></p>
+      </div>
+      <div class="detail-item">
+        <label>Type</label>
+        <p id="recurring-detail-type"></p>
+      </div>
+      <div class="detail-item">
+        <label>Amount</label>
+        <p id="recurring-detail-amount" class="stat-value"></p>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-danger" id="recurring-details-delete-btn">Delete</button>
+      <button type="button" class="btn btn-primary" id="recurring-details-edit-btn">Edit</button>
+      <button type="button" class="btn btn-secondary" id="recurring-details-close-btn">Close</button>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/fab.js"></script>
   <script src="../js/transactions.js"></script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+<nav class="bottom-nav" id="bottom-nav" role="navigation" aria-label="Main navigation">
+  <ul class="bottom-nav-list">
+    <li>
+      <a href="dashboard.html" class="bottom-nav-item" data-page="dashboard">
+        <i data-lucide="layout-dashboard" class="nav-icon"></i>
+        <span>Home</span>
+      </a>
+    </li>
+    <li>
+      <a href="transactions.html" class="bottom-nav-item" data-page="transactions">
+        <i data-lucide="receipt-text" class="nav-icon"></i>
+        <span>Transactions</span>
+      </a>
+    </li>
+    <li>
+      <a href="budgets.html" class="bottom-nav-item" data-page="budgets">
+        <i data-lucide="bar-chart-2" class="nav-icon"></i>
+        <span>Budgets</span>
+      </a>
+    </li>
+    <li>
+      <a href="reports.html" class="bottom-nav-item" data-page="reports">
+        <i data-lucide="file-bar-chart" class="nav-icon"></i>
+        <span>Reports</span>
+      </a>
+    </li>
+    <li class="bottom-nav-more">
+      <button class="bottom-nav-item" id="bottom-nav-more-btn" aria-expanded="false" aria-haspopup="true">
+        <i data-lucide="more-horizontal" class="nav-icon"></i>
+        <span>More</span>
+      </button>
+      <div class="bottom-nav-more-menu" id="bottom-nav-more-menu" role="menu">
+        <a href="categories.html" class="bottom-nav-more-item" role="menuitem" data-page="categories">
+          <i data-lucide="tags" class="nav-icon"></i>
+          <span>Categories</span>
+        </a>
+        <a href="settings.html" class="bottom-nav-more-item" role="menuitem" data-page="settings">
+          <i data-lucide="settings" class="nav-icon"></i>
+          <span>Settings</span>
+        </a>
+      </div>
+    </li>
+  </ul>
+</nav>
+<div class="bottom-nav-overlay" id="bottom-nav-overlay" aria-hidden="true"></div>

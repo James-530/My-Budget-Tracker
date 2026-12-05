@@ -13,7 +13,7 @@
    Filters
    =========================================== */
 .transactions-header {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
 }
 
 .filter-group {
@@ -21,6 +21,7 @@
   gap: var(--space-3);
   flex-wrap: wrap;
   align-items: stretch;
+  margin-bottom: var(--space-6);
 }
 
 @media (max-width: 48rem) {
@@ -64,7 +65,8 @@
   box-shadow: 0 0 0 0.1875rem var(--accent-soft);
 }
 
-/* Date input: render for dark scheme so the mm/dd/yyyy placeholder stays visible */
+/* Date input: render for dark scheme so the mm/dd/yyyy placeholder stays visible.
+   Calendar picker icon follows --text via color-scheme (set globally in components.css) */
 .filter-group input[type="date"] {
   color-scheme: dark;
 }
@@ -73,53 +75,63 @@
   color-scheme: light;
 }
 
-/* Date input calendar picker icon (WebKit) */
 .filter-group input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(65%);
   cursor: pointer;
-  opacity: 0.7;
-  transition: opacity var(--transition-fast), filter var(--transition-fast);
 }
 
-.filter-group input[type="date"]::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
-  filter: invert(100%);
-}
-
-/* Detail Modal Styles */
-.details-content {
-  display: grid;
-  gap: var(--space-5);
-  margin-bottom: var(--space-6);
-}
-
-.detail-item label {
-  display: block;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted-text);
-  margin-bottom: var(--space-1);
-}
-
-.detail-item p {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 500;
-  color: var(--primary-text);
+/* Search input */
+.search-input {
+  flex: 1;
   min-width: 0;
-  word-break: break-word;
-  overflow-wrap: anywhere;
 }
 
-#detail-description {
-  white-space: normal;
-  overflow-wrap: anywhere;
+@media (max-width: 48rem) {
+  .search-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
-#detail-amount {
-  font-size: 1.25rem;
+/* Date range group */
+.date-range-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.date-separator {
+  color: var(--muted-text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 48rem) {
+  .date-range-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .date-range-group input[type="date"] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Clear filters button */
+.btn-sm {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.btn[hidden] {
+  display: none;
+}
+
+@media (max-width: 48rem) {
+  .filter-group .btn-sm {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Transaction type badge */
@@ -141,4 +153,488 @@
 .type-badge.expense {
   background-color: var(--danger-soft);
   color: white;
+}
+
+/* ===========================================
+   Transactions Tabs
+   =========================================== */
+.transactions-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-4);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.transactions-tabs .tab-btn {
+  background: none;
+  border: none;
+  color: var(--primary-text);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.transactions-tabs .tab-btn:hover {
+  background-color: var(--hover);
+}
+
+.transactions-tabs .tab-btn.active {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
+  color: var(--primary-bg);
+  box-shadow: 0 0.25rem 0.875rem var(--accent-glow);
+}
+
+.transactions-list .tab-content {
+  display: none;
+}
+
+.transactions-list .tab-content.active {
+  display: block;
+  animation: fadeIn var(--transition-base);
+}
+
+/* ===========================================
+   Recurring Transactions Tab
+   =========================================== */
+.recurring-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.recurring-header[hidden] {
+  display: none;
+}
+
+.recurring-header h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.recurring-header .btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 48rem) {
+  .recurring-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .recurring-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Recurring Transaction List */
+.recurring-transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recurring-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  cursor: pointer;
+}
+
+.recurring-item:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.1875rem var(--accent-soft);
+}
+
+.recurring-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.recurring-item-icon.income {
+  background-color: var(--success-soft);
+}
+
+.recurring-item-icon.expense {
+  background-color: var(--danger-soft);
+}
+
+.recurring-item-icon i {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.recurring-item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.recurring-item-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.recurring-item-description {
+  font-weight: 500;
+  font-size: var(--text-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recurring-item-category {
+  font-size: var(--text-sm);
+  color: var(--muted-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recurring-item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: var(--muted-text);
+}
+
+.recurring-frequency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.recurring-next-due {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-text);
+}
+
+.recurring-next-due.due-soon {
+  color: var(--warning);
+  font-weight: 500;
+}
+
+.recurring-next-due.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.recurring-item-amount {
+  font-weight: 700;
+  font-size: var(--text-lg);
+  flex-shrink: 0;
+}
+
+.recurring-item-amount.income {
+  color: var(--success);
+}
+
+.recurring-item-amount.expense {
+  color: var(--danger);
+}
+
+.recurring-item-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+@media (max-width: 48rem) {
+  .recurring-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .recurring-item-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .recurring-item-main {
+    width: 100%;
+  }
+  .recurring-item-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .recurring-item-amount {
+    width: 100%;
+    text-align: right;
+  }
+  .recurring-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* Empty state for recurring */
+.empty-state {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--muted-text);
+  font-size: var(--text-base);
+}
+
+/* Frequency badge styles */
+.frequency-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.frequency-badge.weekly {
+  background-color: var(--info-soft);
+  color: var(--info);
+}
+
+.frequency-badge.monthly {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.frequency-badge.yearly {
+  background-color: var(--purple-soft);
+  color: var(--purple);
+}
+
+/* Form group for recurring modal */
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-family: var(--font-ui);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.1875rem var(--accent-soft);
+}
+
+.form-group input[type="date"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] .form-group input[type="date"] {
+  color-scheme: light;
+}
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: 90%;
+  max-width: 32rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  z-index: 1001;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base), transform var(--transition-base);
+}
+
+.modal.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: transparent;
+  color: var(--muted-text);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal-close:hover {
+  background-color: var(--hover);
+  color: var(--text);
+}
+
+.modal-close i {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.details-content {
+  padding: var(--space-6);
+}
+
+.detail-item {
+  margin-bottom: var(--space-4);
+}
+
+.detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.detail-item label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted-text);
+  margin-bottom: var(--space-1);
+}
+
+.detail-item p {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--rule);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-family: var(--font-ui);
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+  text-decoration: none;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--primary-bg);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--hover);
+  color: var(--text);
+  border: 1px solid var(--rule);
+}
+
+.btn-secondary:hover {
+  background-color: var(--rule);
+}
+
+.btn-danger {
+  background-color: var(--danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: var(--danger-hover);
+}
+
+.btn-sm {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
 }

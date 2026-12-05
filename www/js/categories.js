@@ -6,7 +6,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const incomeGrid = document.getElementById('income-category-grid');
   const expenseGrid = document.getElementById('expense-category-grid');
   const tabButtons = document.querySelectorAll('.tab-btn');
-  const addCategoryBtn = document.getElementById('add-category-btn');
+  // Get the visible add button (FAB on mobile, header button on desktop)
+  const addCategoryBtn = (() => {
+    const buttons = document.querySelectorAll('#add-category-btn');
+    for (const btn of buttons) {
+      if (window.getComputedStyle(btn).display !== 'none') return btn;
+    }
+    return buttons[0];
+  })();
   const modalOverlay = document.getElementById('category-modal-overlay');
   const modal = document.getElementById('category-modal');
   const modalClose = document.getElementById('category-modal-close');
@@ -138,26 +145,35 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     const categoryNameEl = document.getElementById('category-name');
+    const categoryIconEl = document.getElementById('category-icon');
+    const categoryColorEl = document.getElementById('category-color');
     const categoryName = Utils.toTitleCase(categoryNameEl.value.trim());
-    const iconValue = document.getElementById('category-icon').value;
-    const colorValue = document.getElementById('category-color').value;
+    const categoryIcon = categoryIconEl.value.trim() || 'other';
+    const categoryColor = categoryColorEl.value.trim() || (editingCategory.type === 'income' ? '#22C55E' : '#EF4444');
 
-    // Validate category name is not empty
+    // Validate category name
     if (!categoryName) {
       Utils.showNotification('Category name cannot be empty', 'error');
       categoryNameEl.focus();
       return;
     }
 
+    // Validate icon is not empty
+    if (!categoryIcon) {
+      Utils.showNotification('Please select an icon', 'error');
+      categoryIconEl.focus();
+      return;
+    }
+
     const category = {
       id: editingCategory.id || Storage.generateUniqueId('category'),
       name: categoryName,
-      icon: iconValue,
-      color: colorValue,
+      icon: categoryIcon,
+      color: categoryColor,
       type: editingCategory.type
     };
 
-    // Use shared validation utility
+    // Client-side validation
     const validation = Utils.validateCategory(category);
     if (!validation.valid) {
       Utils.showNotification(validation.errors.join(', '), 'error');

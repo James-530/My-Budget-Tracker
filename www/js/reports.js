@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const endDate = document.getElementById('end-date');
   const categoryChart = document.getElementById('category-chart');
   const trendChart = document.getElementById('trend-chart');
+  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
 
   let categoryChartInstance = null;
   let trendChartInstance = null;
@@ -33,6 +34,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function getPreviousPeriodRange(currentStart, currentEnd) {
+    const start = new Date(currentStart);
+    const end = new Date(currentEnd);
+    const diffDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    const prevEnd = new Date(start);
+    prevEnd.setDate(prevEnd.getDate() - 1);
+    const prevStart = new Date(prevEnd);
+    prevStart.setDate(prevStart.getDate() - diffDays);
+    return {
+      start: prevStart.toISOString().split('T')[0],
+      end: prevEnd.toISOString().split('T')[0]
+    };
+  }
+
   function renderReports() {
     const { start, end } = getDateRange();
 
@@ -44,16 +59,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const totals = Utils.calculateTotals(filtered);
 
-    // Update summary cards with compact formatting for dashboard overview
+    // Get previous period for comparison
+    const prevRange = getPreviousPeriodRange(start, end);
+    const prevFiltered = Utils.filterByDateRange(transactions, prevRange.start, prevRange.end);
+    const prevTotals = Utils.calculateTotals(prevFiltered);
+
+    // Update summary cards with compact formatting and comparison
     document.getElementById('report-income').textContent = Utils.formatCurrencyCompact(totals.income);
     document.getElementById('report-expenses').textContent = Utils.formatCurrencyCompact(totals.expenses);
     document.getElementById('report-savings').textContent = Utils.formatCurrencyCompact(totals.balance);
     document.getElementById('report-savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
 
+    // Render comparison text
+    renderComparison('income-comparison', totals.income, prevTotals.income, 'income');
+    renderComparison('expenses-comparison', totals.expenses, prevTotals.expenses, 'expense');
+    renderComparison('savings-comparison', totals.balance, prevTotals.balance, 'balance');
+    renderComparison('savings-rate-comparison', totals.savingsRate, prevTotals.savingsRate, 'rate');
+
     // Render charts
     renderCategoryChart(filtered, categories);
-    renderTrendChart(filtered, start, end);
+    renderTrendChart(transactions);
     renderBreakdownTable(filtered, categories);
+  }
+
+  function renderComparison(elementId, current, previous, type) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    if (previous === 0) {
+      element.textContent = current > 0 ? 'New' : '—';
+      element.className = 'stat-comparison';
+      return;
+    }
+
+    const change = ((current - previous) / Math.abs(previous)) * 100;
+    const isPositive = change >= 0;
+    const prefix = isPositive ? '+' : '';
+    const sign = type === 'expense' ? (isPositive ? '▲' : '▼') : (isPositive ? '▲' : '▼');
+    const colorClass = (isPositive && type !== 'expense') || (!isPositive && type === 'expense') ? 'positive' : 'negative';
+
+    element.textContent = `${sign} ${prefix}${Math.abs(change).toFixed(1)}% vs previous period`;
+    element.className = `stat-comparison ${colorClass}`;
   }
 
   function renderCategoryChart(transactions, categories) {
@@ -91,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
           legend: {
             position: 'bottom',
             labels: {
-              color: '#9CA3AF',
+              color: muted,
               padding: 16,
               font: { size: 12 }
             }
@@ -110,126 +156,111 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function renderTrendChart(transactions, start, end) {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
-
-    let labels = [];
-    let incomeData = [];
-    let expenseData = [];
-
-    if (daysDiff <= 31) {
-      // Daily for up to 31 days
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-        const dateStr = d.toISOString().split('T')[0];
-        labels.push(d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }));
-
-        const dayTransactions = transactions.filter(t => t.date === dateStr);
-        const income = dayTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-        const expenses = dayTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-
-        incomeData.push(income);
-        expenseData.push(expenses);
-      }
-    } else if (daysDiff <= 92) {
-      // Weekly for up to ~3 months
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 7)) {
-        const weekStart = new Date(d);
-        const weekEnd = new Date(d);
-        weekEnd.setDate(d.getDate() + 6);
-        if (weekEnd > endDate) weekEnd.setTime(endDate.getTime());
-
-        labels.push(`${weekStart.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })} - ${weekEnd.toLocaleDateString('en-PH', { day: 'numeric' })}`);
-
-        const weekTransactions = transactions.filter(t => {
-          const tDate = new Date(t.date);
-          return tDate >= weekStart && tDate <= weekEnd;
-        });
-        const income = weekTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-        const expenses = weekTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-
-        incomeData.push(income);
-        expenseData.push(expenses);
-      }
-    } else {
-      // Monthly for longer periods
-      for (let d = new Date(startDate); d <= endDate; d.setMonth(d.getMonth() + 1)) {
-        const monthStart = new Date(d.getFullYear(), d.getMonth(), 1);
-        const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-        if (monthEnd > endDate) monthEnd.setTime(endDate.getTime());
-
-        labels.push(d.toLocaleDateString('en-PH', { month: 'short', year: 'numeric' }));
-
-        const monthTransactions = transactions.filter(t => {
-          const tDate = new Date(t.date);
-          return tDate >= monthStart && tDate <= monthEnd;
-        });
-        const income = monthTransactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
-        const expenses = monthTransactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
-
-        incomeData.push(income);
-        expenseData.push(expenses);
-      }
+  function renderTrendChart(transactions) {
+    // Get last 6 months of data
+    const today = new Date();
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+      months.push({
+        label: d.toLocaleDateString('en-PH', { month: 'short', year: '2-digit' }),
+        start: new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0],
+        end: new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split('T')[0]
+      });
     }
+
+    const incomeData = [];
+    const expenseData = [];
+
+    months.forEach(m => {
+      const filtered = Utils.filterByDateRange(transactions, m.start, m.end);
+      const totals = Utils.calculateTotals(filtered);
+      incomeData.push(totals.income);
+      expenseData.push(totals.expenses);
+    });
 
     if (trendChartInstance) {
       trendChartInstance.destroy();
     }
 
+    // Check if there's any data
+    const hasData = incomeData.some(v => v > 0) || expenseData.some(v => v > 0);
+    if (!hasData) {
+      trendChart.parentElement.innerHTML = '<p class="empty-state" style="padding: 40px; text-align: center;">No data for trend chart</p>';
+      trendChart.remove();
+      return;
+    }
+
     trendChartInstance = new Chart(trendChart, {
       type: 'line',
       data: {
-        labels,
+        labels: months.map(m => m.label),
         datasets: [
           {
             label: 'Income',
             data: incomeData,
-            borderColor: '#22C55E',
-            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            borderColor: 'var(--success)',
+            backgroundColor: 'var(--success-soft)',
             fill: true,
-            tension: 0.3
+            tension: 0.3,
+            pointRadius: 4,
+            pointHoverRadius: 6
           },
           {
             label: 'Expenses',
             data: expenseData,
-            borderColor: '#EF4444',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            borderColor: 'var(--danger)',
+            backgroundColor: 'var(--danger-soft)',
             fill: true,
-            tension: 0.3
+            tension: 0.3,
+            pointRadius: 4,
+            pointHoverRadius: 6
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
         plugins: {
           legend: {
+            position: 'top',
             labels: {
-              color: '#9CA3AF',
+              color: muted,
+              padding: 16,
               font: { size: 12 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                return `${context.dataset.label}: ${Utils.formatCurrency(context.raw)}`;
+              }
             }
           }
         },
         scales: {
           x: {
-            grid: { display: false },
-            ticks: { color: '#9CA3AF', font: { size: 11 } }
+            grid: {
+              color: 'var(--border)',
+              drawBorder: false
+            },
+            ticks: {
+              color: muted
+            }
           },
           y: {
-            grid: { color: '#1F2937' },
-            ticks: { color: '#9CA3AF', font: { size: 11 } },
-            callbacks: {
-              label: (value) => Utils.formatCurrencyCompact(value)
-            }
-          }
-        },
-        plugins: {
-          tooltip: {
-            callbacks: {
-              label: (context) => {
-                return `${context.dataset.label}: ${Utils.formatCurrencyCompact(context.raw)}`;
-              }
+            beginAtZero: true,
+            grid: {
+              color: 'var(--border)',
+              drawBorder: false
+            },
+            ticks: {
+              color: muted,
+              callback: (value) => Utils.formatCurrencyCompact(value)
             }
           }
         }
@@ -376,16 +407,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event listeners
   reportPeriod.addEventListener('change', () => {
-    customDateRange.style.display = reportPeriod.value === 'custom' ? 'flex' : 'none';
+    customDateRange.hidden = reportPeriod.value !== 'custom';
     if (reportPeriod.value === 'custom') {
       startDate.value = Utils.getMonthStart();
       endDate.value = Utils.getToday();
+    } else {
+      startDate.value = '';
+      endDate.value = '';
     }
     renderReports();
   });
 
-  startDate.addEventListener('change', renderReports);
-  endDate.addEventListener('change', renderReports);
+  function onCustomDateChange() {
+    if (startDate.value && endDate.value) {
+      reportPeriod.value = 'custom';
+      customDateRange.hidden = false;
+    }
+    renderReports();
+  }
+
+  startDate.addEventListener('change', onCustomDateChange);
+  endDate.addEventListener('change', onCustomDateChange);
 
   // Initial render
   renderReports();

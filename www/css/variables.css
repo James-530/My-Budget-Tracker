@@ -13,8 +13,8 @@
   --gain-soft: #145333;
   --loss: #B83A3A;
   --loss-soft: #7A1F1F;
-  --btn-secondary-bg: var(--hover);
-  --btn-secondary-hover-bg: var(--hover-strong);
+  --btn-secondary-bg: var(--rule);
+  --btn-secondary-hover-bg: var(--rule);
 
   /* Legacy aliases for backward compatibility */
   --primary-bg: var(--ink);
@@ -27,9 +27,8 @@
   --accent: var(--gold);
   --accent-dim: var(--gold-dim);
   --accent-soft: rgba(212, 168, 67, 0.15);
-  --accent-glow: rgba(212, 168, 67, 0.35);
+  --accent-glow: transparent;
   --success: var(--gain);
-  --success-dim: var(--gain);
   --success-soft: var(--gain-soft);
   --danger: var(--loss);
   --danger-dim: var(--loss);
@@ -46,7 +45,6 @@
   --font-mono: var(--font-display);
 
   /* Fluid Type Scale (clamp) */
-  --text-2xs: clamp(0.625rem, 0.6rem + 0.125vw, 0.6875rem);
   --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
   --text-sm: clamp(0.875rem, 0.84rem + 0.175vw, 0.9375rem);
   --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
@@ -64,7 +62,6 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
-  --space-12: 3rem;
 
   /* Border Radius */
   --radius-sm: 0.25rem;
@@ -72,16 +69,11 @@
   --radius-lg: 0.75rem;
   --radius-full: 9999px;
 
-  /* Elevation (Shadows) */
-  --elevation-1: 0 0.0625rem 0.125rem rgba(0,0,0,.3), 0 0.0625rem 0.0625rem rgba(0,0,0,.2);
-  --elevation-2: 0 0.25rem 0.5rem rgba(0,0,0,.35), 0 0.125rem 0.25rem rgba(0,0,0,.2);
-  --elevation-3: 0 0.75rem 1.5rem rgba(0,0,0,.4), 0 0.25rem 0.5rem rgba(0,0,0,.25);
-
-  /* Shadow aliases used by components */
-  --shadow-sm: var(--elevation-1);
-  --shadow-md: var(--elevation-2);
-  --shadow-lg: var(--elevation-3);
-  --shadow-glow-danger: rgba(184, 58, 58, 0.35);
+  /* Elevation (Shadows) - disabled per user preference */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glow-danger: transparent;
 
   /* Transitions */
   --transition-fast: 120ms ease;
@@ -91,12 +83,10 @@
   /* Layout Constants */
   --header-height: 4rem;
   --sidebar-width: 16.25rem;
-  --sidebar-collapsed-width: 4.5rem;
-  --max-content-width: 87.5rem;
   --icon-size: 1.25rem;
 }
 
-/* Light Theme Overrides */
+/* Light Theme Overrides - only values that differ from :root */
 [data-theme="light"] {
   --ink: #F1F5F9;
   --paper: #FFFFFF;
@@ -107,33 +97,11 @@
   --loss-soft: #FEE2E2;
   --btn-secondary-bg: #475569;
   --btn-secondary-hover-bg: #64748B;
-
-  /* Legacy aliases */
-  --primary-bg: var(--ink);
-  --secondary-bg: var(--paper);
-  --tertiary-bg: var(--paper);
-  --border: var(--rule);
-  --border-strong: var(--rule);
-  --hover: var(--rule);
-  --hover-strong: var(--rule);
-  --accent: var(--gold);
-  --accent-dim: var(--gold-dim);
   --accent-soft: rgba(212, 168, 67, 0.12);
-  --accent-glow: rgba(212, 168, 67, 0.25);
-  --success: var(--gain);
-  --success-dim: var(--gain);
+  --accent-glow: transparent;
   --success-soft: var(--gain-soft);
-  --danger: var(--loss);
-  --danger-dim: var(--loss);
   --danger-soft: var(--loss-soft);
-  --warning: var(--gold);
   --warning-soft: rgba(212, 168, 67, 0.12);
-  --primary-text: var(--text);
-  --secondary-text: var(--muted);
-  --muted-text: var(--muted);
-  --elevation-1: 0 0.0625rem 0.125rem rgba(0,0,0,.06), 0 0.0625rem 0.0625rem rgba(0,0,0,.04);
-  --elevation-2: 0 0.25rem 0.5rem rgba(0,0,0,.08), 0 0.125rem 0.25rem rgba(0,0,0,.06);
-  --elevation-3: 0 0.75rem 1.5rem rgba(0,0,0,.1), 0 0.25rem 0.5rem rgba(0,0,0,.08);
 }
 
 /* Reduced Motion */
