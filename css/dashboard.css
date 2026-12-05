@@ -14,12 +14,12 @@
 .dashboard-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (min-width: 48rem) {
   .dashboard-grid {
-    gap: var(--space-5);
+    gap: var(--space-6);
   }
 }
 
@@ -133,6 +133,75 @@
   transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
 }
 
+/* Stat header with period selector */
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  gap: var(--space-4);
+}
+
+.stat-header h2 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary-text);
+  white-space: nowrap;
+}
+
+.period-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.period-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--secondary-text);
+  white-space: nowrap;
+}
+
+.period-select {
+  background: var(--primary-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-family: var(--font-ui);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  min-width: 140px;
+}
+
+.period-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.period-select option {
+  background: var(--secondary-bg);
+  color: var(--primary-text);
+}
+
+@media (max-width: 36rem) {
+  .stat-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .period-select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 48rem) {
   .summary-card.stat-combined {
     padding: var(--space-4);
@@ -145,22 +214,68 @@
   }
 }
 
-.summary-card.stat-combined:hover {
-  transform: translateY(-0.125rem);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
+/* Stat hero - featured Balance */
+.stat-hero {
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
 }
 
-/* Stat grid inside combined stat card for 2x2 layout */
+.stat-hero .stat-item {
+  text-align: center;
+}
+
+.stat-hero .stat-value {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--warning);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 48rem) {
+  .stat-hero .stat-value {
+    font-size: var(--text-2xl);
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 36rem) {
+  .stat-hero {
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+  }
+}
+
+/* Stat grid inside combined stat card for 3 items */
 .summary-card.stat-combined .stat-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4) var(--space-6);
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 30rem) {
+  .summary-card.stat-combined .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (min-width: 48rem) {
   .summary-card.stat-combined .stat-grid {
-    gap: var(--space-5) var(--space-8);
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5) var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
+  .summary-card.stat-combined .stat-grid {
+    gap: var(--space-6) var(--space-8);
   }
 }
 
@@ -177,11 +292,6 @@
   min-width: 0;
 }
 
-.summary-card:hover {
-  transform: translateY(-0.125rem);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
-}
 
 .summary-card.stat-card .stat-value {
   color: var(--primary-text);
@@ -198,13 +308,9 @@
   transition: box-shadow var(--transition-base), border-color var(--transition-base);
 }
 
-.dashboard-grid .chart-container:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
-}
 
 .dashboard-grid .chart-container h2 {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-5);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--secondary-text);
@@ -251,7 +357,7 @@
 }
 
 .dashboard-grid .breakdown-card h2 {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-5);
   font-size: var(--text-base);
   font-weight: 600;
   text-transform: uppercase;

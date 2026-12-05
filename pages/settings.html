@@ -13,6 +13,12 @@
   <header>
     <div class="header-content">
       <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" class="nav-icon"></i></button>
+      <div class="logo">
+        <div class="logo-chart">
+          <i data-lucide="trending-up" class="logo-icon-main"></i>
+          <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+        </div>
+      </div>
       <h1 class="page-title">Settings</h1>
     </div>
   </header>
@@ -78,8 +84,8 @@
               <option value="year">Yearly</option>
               <option value="custom">Custom Range</option>
             </select>
-            <input type="date" id="pdf-start-date" class="pdf-input" style="display: none;">
-            <input type="date" id="pdf-end-date" class="pdf-input" style="display: none;">
+            <input type="date" id="pdf-start-date" class="pdf-input" hidden>
+            <input type="date" id="pdf-end-date" class="pdf-input" hidden>
             <button class="btn btn-secondary" id="export-pdf-btn">Export PDF</button>
           </div>
         </div>
@@ -91,6 +97,15 @@
           <div class="setting-actions">
             <input type="file" id="import-file" accept=".json" hidden>
             <button class="btn btn-secondary" id="import-btn">Import</button>
+          </div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <h3>Restore from Backup</h3>
+            <p>Restore data from the automatic backup</p>
+          </div>
+          <div class="setting-actions">
+            <button class="btn btn-secondary" id="restore-backup-btn">Restore Backup</button>
           </div>
         </div>
         <div class="setting-item danger">
@@ -112,14 +127,12 @@
             <h3>Version</h3>
             <p>Current application version</p>
           </div>
-          <span class="setting-value">1.0.0</span>
+          <span class="setting-value">1.1.0</span>
         </div>
       </div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>

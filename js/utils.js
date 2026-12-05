@@ -361,6 +361,42 @@ const Utils = {
     return { valid: errors.length === 0, errors };
   },
 
+  // Validate a recurring transaction record before saving
+  validateRecurringTransaction(recurringTransaction) {
+    if (!recurringTransaction || typeof recurringTransaction !== 'object' || Array.isArray(recurringTransaction)) {
+      return { valid: false, errors: ['Recurring transaction must be an object'] };
+    }
+
+    const errors = [];
+
+    if (typeof recurringTransaction.id !== 'string' || recurringTransaction.id.trim() === '') {
+      errors.push('Recurring transaction ID is required');
+    }
+    if (recurringTransaction.type !== 'income' && recurringTransaction.type !== 'expense') {
+      errors.push('Recurring transaction type must be "income" or "expense"');
+    }
+    if (typeof recurringTransaction.categoryId !== 'string' || recurringTransaction.categoryId.trim() === '') {
+      errors.push('Recurring transaction category is required');
+    }
+    if (recurringTransaction.description !== undefined && typeof recurringTransaction.description !== 'string') {
+      errors.push('Recurring transaction description must be a string');
+    }
+    if (typeof recurringTransaction.amount !== 'number' || !isFinite(recurringTransaction.amount) || recurringTransaction.amount < 0 || recurringTransaction.amount > this.MAX_AMOUNT) {
+      errors.push('Recurring transaction amount must be a valid number');
+    }
+    if (!['weekly', 'monthly', 'yearly'].includes(recurringTransaction.frequency)) {
+      errors.push('Recurring transaction frequency must be "weekly", "monthly", or "yearly"');
+    }
+    if (!this.validateDate(recurringTransaction.startDate).valid) {
+      errors.push('Recurring transaction start date must be a valid date (YYYY-MM-DD)');
+    }
+    if (recurringTransaction.endDate !== null && recurringTransaction.endDate !== undefined && !this.validateDate(recurringTransaction.endDate).valid) {
+      errors.push('Recurring transaction end date must be a valid date (YYYY-MM-DD)');
+    }
+
+    return { valid: errors.length === 0, errors };
+  },
+
   // Filter transactions by date range
   filterByDateRange(transactions, startDate, endDate) {
     return transactions.filter(t => t.date >= startDate && t.date <= endDate);

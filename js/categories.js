@@ -6,7 +6,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const incomeGrid = document.getElementById('income-category-grid');
   const expenseGrid = document.getElementById('expense-category-grid');
   const tabButtons = document.querySelectorAll('.tab-btn');
-  const addCategoryBtn = document.getElementById('add-category-btn');
+  // Get the visible add button (FAB on mobile, header button on desktop)
+  const addCategoryBtn = (() => {
+    const buttons = document.querySelectorAll('#add-category-btn');
+    for (const btn of buttons) {
+      if (window.getComputedStyle(btn).display !== 'none') return btn;
+    }
+    return buttons[0];
+  })();
   const modalOverlay = document.getElementById('category-modal-overlay');
   const modal = document.getElementById('category-modal');
   const modalClose = document.getElementById('category-modal-close');

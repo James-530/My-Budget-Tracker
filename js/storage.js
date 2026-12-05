@@ -50,13 +50,15 @@ const Storage = {
     BUDGETS: 'lago_budgets',
     CATEGORIES: 'lago_categories',
     SETTINGS: 'lago_settings',
-    BACKUP: 'lago_backup'
+    BACKUP: 'lago_backup',
+    RECURRING_TRANSACTIONS: 'lago_recurring_transactions'
   },
 
   // Default data
   DEFAULTS: {
     TRANSACTIONS: [],
     BUDGETS: [],
+    RECURRING_TRANSACTIONS: [],
     CATEGORIES: {
       income: [
         { id: 'income_salary', name: 'Salary', icon: 'salary', color: '#22C55E', type: 'income' },
@@ -438,13 +440,124 @@ const Storage = {
     return this.saveBudgets(budgets);
   },
 
+  // Recurring Transactions
+  getRecurringTransactions() {
+    const data = this.get(this.KEYS.RECURRING_TRANSACTIONS);
+    if (!Array.isArray(data)) {
+      return [];
+    }
+    return data.filter(rt => {
+      if (!rt || typeof rt !== 'object') {
+        console.warn('Storage: Skipping corrupted recurring transaction record');
+        return false;
+      }
+      if (typeof rt.id !== 'string' || typeof rt.amount !== 'number' || typeof rt.type !== 'string' || typeof rt.frequency !== 'string' || typeof rt.startDate !== 'string') {
+        console.warn('Storage: Skipping recurring transaction with missing required fields');
+        return false;
+      }
+      return true;
+    });
+  },
+
+  saveRecurringTransactions(recurringTransactions) {
+    return this.set(this.KEYS.RECURRING_TRANSACTIONS, recurringTransactions);
+  },
+
+  addRecurringTransaction(recurringTransaction) {
+    const recurringTransactions = this.getRecurringTransactions();
+    if (recurringTransactions.some(rt => rt.id === recurringTransaction.id)) {
+      console.error('Storage: Cannot add recurring transaction - duplicate ID');
+      return false;
+    }
+    recurringTransactions.unshift(recurringTransaction);
+    return this.saveRecurringTransactions(recurringTransactions);
+  },
+
+  updateRecurringTransaction(id, updates) {
+    const recurringTransactions = this.getRecurringTransactions();
+    const index = recurringTransactions.findIndex(rt => rt.id === id);
+    if (index !== -1) {
+      recurringTransactions[index] = { ...recurringTransactions[index], ...updates };
+      return this.saveRecurringTransactions(recurringTransactions);
+    }
+    return false;
+  },
+
+  deleteRecurringTransaction(id) {
+    const recurringTransactions = this.getRecurringTransactions().filter(rt => rt.id !== id);
+    return this.saveRecurringTransactions(recurringTransactions);
+  },
+
+  // Calculate next occurrence date based on frequency
+  _calculateNextOccurrence(rt, fromDate) {
+    const date = new Date(fromDate);
+    switch (rt.frequency) {
+      case 'weekly':
+        date.setDate(date.getDate() + 7);
+        break;
+      case 'monthly':
+        date.setMonth(date.getMonth() + 1);
+        break;
+      case 'yearly':
+        date.setFullYear(date.getFullYear() + 1);
+        break;
+    }
+    return date.toISOString().split('T')[0];
+  },
+
+  // Generate due recurring transactions (idempotent)
+  generateDueRecurringTransactions() {
+    const recurringTransactions = this.getRecurringTransactions();
+    const today = Utils.getToday();
+    const generated = [];
+
+    recurringTransactions.forEach(rt => {
+      // Skip if past end date
+      if (rt.endDate && rt.startDate > rt.endDate) return;
+
+      // Determine the date to start checking from
+      let checkDate = rt.lastGenerated ? this._calculateNextOccurrence(rt, rt.lastGenerated) : rt.startDate;
+      const generatedForThis = [];
+
+      // Generate all occurrences up to today (and before endDate if set)
+      while (checkDate <= today && (!rt.endDate || checkDate <= rt.endDate)) {
+        // Create transaction from template
+        const transaction = {
+          id: this.generateUniqueId('transaction'),
+          type: rt.type,
+          categoryId: rt.categoryId,
+          description: rt.description,
+          amount: rt.amount,
+          date: checkDate
+        };
+
+        // Add the transaction
+        this.addTransaction(transaction);
+        generated.push(transaction);
+        generatedForThis.push(transaction);
+
+        // Move to next occurrence
+        checkDate = this._calculateNextOccurrence(rt, checkDate);
+      }
+
+      // Update lastGenerated if any were generated for this template
+      if (generatedForThis.length > 0) {
+        const lastGen = generatedForThis[generatedForThis.length - 1].date;
+        this.updateRecurringTransaction(rt.id, { lastGenerated: lastGen });
+      }
+    });
+
+    return generated;
+  },
+
   // Export/Import
   exportData() {
     return {
       transactions: this.getTransactions(),
       budgets: this.getBudgets(),
       categories: this.getCategories(),
-      settings: this.getSettings()
+      settings: this.getSettings(),
+      recurringTransactions: this.getRecurringTransactions()
     };
   },
 
@@ -613,6 +726,44 @@ const Storage = {
       }
     }
 
+    // Recurring Transactions validation
+    if (data.recurringTransactions !== undefined) {
+      if (!Array.isArray(data.recurringTransactions)) {
+        errors.push('Recurring transactions must be an array');
+      } else {
+        for (let i = 0; i < data.recurringTransactions.length; i++) {
+          const rt = data.recurringTransactions[i];
+          if (!rt || typeof rt !== 'object') {
+            errors.push(`Recurring transaction ${i + 1}: Invalid object`);
+            continue;
+          }
+          if (typeof rt.id !== 'string' || rt.id.trim() === '') {
+            errors.push(`Recurring transaction ${i + 1}: ID is required`);
+          } else if (options.checkDuplicates && currentData.recurringTransactions?.some(ort => ort.id === rt.id)) {
+            conflicts.push({ type: 'recurringTransaction', id: rt.id });
+          }
+          if (rt.type !== 'income' && rt.type !== 'expense') {
+            errors.push(`Recurring transaction ${i + 1}: Type must be "income" or "expense"`);
+          }
+          if (typeof rt.categoryId !== 'string') {
+            errors.push(`Recurring transaction ${i + 1}: Category ID is required`);
+          }
+          if (typeof rt.amount !== 'number' || !isFinite(rt.amount) || rt.amount < 0 || rt.amount > MAX_AMOUNT) {
+            errors.push(`Recurring transaction ${i + 1}: Invalid amount`);
+          }
+          if (!['weekly', 'monthly', 'yearly'].includes(rt.frequency)) {
+            errors.push(`Recurring transaction ${i + 1}: Frequency must be "weekly", "monthly", or "yearly"`);
+          }
+          if (!this._validateDate(rt.startDate)) {
+            errors.push(`Recurring transaction ${i + 1}: Invalid start date format`);
+          }
+          if (rt.endDate !== null && rt.endDate !== undefined && !this._validateDate(rt.endDate)) {
+            errors.push(`Recurring transaction ${i + 1}: Invalid end date format`);
+          }
+        }
+      }
+    }
+
     return {
       valid: errors.length === 0,
       errors: errors,
@@ -633,7 +784,8 @@ const Storage = {
       transactions: data.transactions !== undefined ? this.getTransactions() : null,
       budgets: data.budgets !== undefined ? this.getBudgets() : null,
       categories: data.categories !== undefined ? this.getCategories() : null,
-      settings: data.settings !== undefined ? this.getSettings() : null
+      settings: data.settings !== undefined ? this.getSettings() : null,
+      recurringTransactions: data.recurringTransactions !== undefined ? this.getRecurringTransactions() : null
     };
 
     let success = true;
@@ -641,6 +793,7 @@ const Storage = {
     if (data.budgets !== undefined) success = this.saveBudgets(data.budgets) && success;
     if (data.categories !== undefined) success = this.saveCategories(data.categories) && success;
     if (data.settings !== undefined) success = this.saveSettings(data.settings) && success;
+    if (data.recurringTransactions !== undefined) success = this.saveRecurringTransactions(data.recurringTransactions) && success;
 
     // Never leave existing data half-replaced
     if (!success) {
@@ -658,6 +811,17 @@ const Storage = {
       localStorage.removeItem(key);
     });
     this.init();
+  },
+
+  // Restore data from backup
+  restoreFromBackup() {
+    const backupData = this.get(this.KEYS.BACKUP);
+    if (!backupData) {
+      console.error('Storage: No backup found to restore');
+      return false;
+    }
+
+    return this.importData(backupData);
   }
 };
 

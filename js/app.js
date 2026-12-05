@@ -18,60 +18,79 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  const menuBtn = document.getElementById("menu-btn");
-  const sidebarContainer = document.getElementById("sidebar-container");
-
   // Determine correct path to components based on current page location
   const isInPagesDir = window.location.pathname.includes("/pages/");
-  const componentsPath = isInPagesDir
-    ? "../components/sidebar.txt"
-    : "components/sidebar.txt";
+  const componentsPath = isInPagesDir ? "../components/" : "components/";
 
-  // Load sidebar component
-  fetch(componentsPath)
-    .then((response) => response.text())
-    .then((html) => {
-      sidebarContainer.innerHTML = html;
+  // Load sidebar component (desktop only)
+  const sidebarContainer = document.getElementById("sidebar-container");
+  if (sidebarContainer) {
+    fetch(componentsPath + "sidebar.txt")
+      .then((response) => response.text())
+      .then((html) => {
+        sidebarContainer.innerHTML = html;
 
-      const sidebar = document.getElementById("sidebar");
-      const overlay = document.getElementById("sidebar-overlay");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        const menuBtn = document.getElementById("menu-btn");
 
-      function openSidebar() {
-        sidebar.classList.add("active");
-        overlay.classList.add("active");
-      }
+        function openSidebar() {
+          sidebar.classList.add("active");
+          overlay.classList.add("active");
+        }
 
-      function closeSidebar() {
-        sidebar.classList.remove("active");
-        overlay.classList.remove("active");
-      }
+        function closeSidebar() {
+          sidebar.classList.remove("active");
+          overlay.classList.remove("active");
+        }
 
-      if (menuBtn && sidebar && overlay) {
-        menuBtn.addEventListener("click", openSidebar);
-        overlay.addEventListener("click", closeSidebar);
+        if (menuBtn && sidebar && overlay) {
+          menuBtn.addEventListener("click", openSidebar);
+          overlay.addEventListener("click", closeSidebar);
 
-        // Close sidebar when clicking a nav link on mobile
-        sidebar.querySelectorAll("a").forEach((link) => {
-          link.addEventListener("click", () => {
-            if (window.innerWidth < 768) {
+          // Close sidebar when clicking a nav link on mobile
+          sidebar.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+              if (window.innerWidth < 768) {
+                closeSidebar();
+              }
+            });
+          });
+
+          // Handle resize - close sidebar if window becomes desktop size
+          window.addEventListener("resize", () => {
+            if (window.innerWidth >= 768) {
               closeSidebar();
             }
           });
-        });
 
-        // Handle resize - close sidebar if window becomes desktop size
-        window.addEventListener("resize", () => {
-          if (window.innerWidth >= 768) {
-            closeSidebar();
-          }
-        });
+          // Set active nav link based on current page
+          setActiveNavLink();
 
-        // Set active nav link based on current page
-        setActiveNavLink();
+          // Initialize Lucide icons for sidebar
+          Utils.initLucide();
+        }
+      });
+  }
 
-        // Initialize Lucide icons for sidebar
-        Utils.initLucide();
-      }
+  // Load bottom navigation component (mobile only)
+  const bottomNavContainer = document.createElement("div");
+  bottomNavContainer.id = "bottom-nav-container";
+  document.body.appendChild(bottomNavContainer);
+
+  fetch(componentsPath + "bottom-nav.txt")
+    .then((response) => response.text())
+    .then((html) => {
+      bottomNavContainer.innerHTML = html;
+
+      // Set active bottom nav item
+      setActiveBottomNav();
+
+      // Initialize More menu toggle
+      initBottomNavMore();
+
+      // Initialize Lucide icons for bottom nav
+      Utils.initLucide();
     });
 });
 
@@ -92,6 +111,82 @@ function setActiveNavLink() {
       link.classList.add("active");
     } else {
       link.classList.remove("active");
+    }
+  });
+}
+
+function setActiveBottomNav() {
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const navItems = document.querySelectorAll(".bottom-nav-item[data-page]");
+  const moreItems = document.querySelectorAll(".bottom-nav-more-item[data-page]");
+
+  navItems.forEach((item) => {
+    const page = item.getAttribute("data-page");
+    if (
+      page === currentPage ||
+      (currentPage === "index.html" && page === "dashboard")
+    ) {
+      item.classList.add("active");
+    } else {
+      item.classList.remove("active");
+    }
+  });
+
+  moreItems.forEach((item) => {
+    const page = item.getAttribute("data-page");
+    if (page === currentPage) {
+      item.classList.add("active");
+    } else {
+      item.classList.remove("active");
+    }
+  });
+}
+
+function initBottomNavMore() {
+  const moreBtn = document.getElementById("bottom-nav-more-btn");
+  const moreMenu = document.getElementById("bottom-nav-more-menu");
+  const overlay = document.getElementById("bottom-nav-overlay");
+
+  if (!moreBtn || !moreMenu || !overlay) return;
+
+  function openMoreMenu() {
+    moreMenu.classList.add("active");
+    overlay.classList.add("active");
+    moreBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeMoreMenu() {
+    moreMenu.classList.remove("active");
+    overlay.classList.remove("active");
+    moreBtn.setAttribute("aria-expanded", "false");
+  }
+
+  moreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (moreMenu.classList.contains("active")) {
+      closeMoreMenu();
+    } else {
+      openMoreMenu();
+    }
+  });
+
+  overlay.addEventListener("click", closeMoreMenu);
+
+  moreMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMoreMenu);
+  });
+
+  // Close on escape key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && moreMenu.classList.contains("active")) {
+      closeMoreMenu();
+    }
+  });
+
+  // Close on resize to desktop
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 48 * 16) { // 48rem = 768px
+      closeMoreMenu();
     }
   });
 }

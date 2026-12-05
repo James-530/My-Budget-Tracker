@@ -12,7 +12,13 @@
 <body>
   <header>
     <div class="header-content">
-      <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" style="width: 24px; height: 24px;"></i></button>
+      <button class="menu-button" id="menu-btn" aria-label="Open menu"><i data-lucide="menu" class="nav-icon"></i></button>
+      <div class="logo">
+        <div class="logo-chart">
+          <i data-lucide="trending-up" class="logo-icon-main"></i>
+          <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+        </div>
+      </div>
       <h1 class="page-title">Reports</h1>
     </div>
   </header>
@@ -29,44 +35,52 @@
           <option value="custom">Custom Range</option>
         </select>
       </div>
-      <div class="custom-date-range" id="custom-date-range" style="display: none;">
+      <div class="custom-date-range" id="custom-date-range" hidden>
         <input type="date" id="start-date">
         <span>to</span>
         <input type="date" id="end-date">
       </div>
     </section>
-    <div class="dashboard-grid" id="reports-dashboard-grid">
-      <div class="summary-card">
-        <h3>Total Income</h3>
-        <p class="stat-value income" id="report-income">₱0.00</p>
+    <div class="report-overview">
+      <div class="report-stats">
+        <div class="report-stat">
+          <h3>Total Income</h3>
+          <p class="stat-value income" id="report-income">₱0.00</p>
+          <p class="stat-comparison" id="income-comparison"></p>
+        </div>
+        <div class="report-stat">
+          <h3>Total Expenses</h3>
+          <p class="stat-value expense" id="report-expenses">₱0.00</p>
+          <p class="stat-comparison" id="expenses-comparison"></p>
+        </div>
+        <div class="report-stat">
+          <h3>Net Savings</h3>
+          <p class="stat-value balance" id="report-savings">₱0.00</p>
+          <p class="stat-comparison" id="savings-comparison"></p>
+        </div>
+        <div class="report-stat">
+          <h3>Savings Rate</h3>
+          <p class="stat-value savings-rate" id="report-savings-rate">0%</p>
+          <p class="stat-comparison" id="savings-rate-comparison"></p>
+        </div>
       </div>
-      <div class="summary-card">
-        <h3>Total Expenses</h3>
-        <p class="stat-value expense" id="report-expenses">₱0.00</p>
-      </div>
-      <div class="summary-card">
-        <h3>Net Savings</h3>
-        <p class="stat-value balance" id="report-savings">₱0.00</p>
-      </div>
-      <div class="summary-card">
-        <h3>Savings Rate</h3>
-        <p class="stat-value savings-rate" id="report-savings-rate">0%</p>
-      </div>
-      <div class="chart-container">
-        <h2>Expenses by Category</h2>
-        <canvas id="category-chart"></canvas>
-      </div>
-      <div class="chart-container">
-        <h2>Income vs Expenses Trend</h2>
-        <canvas id="trend-chart"></canvas>
-      </div>
-      <div class="breakdown-card">
-        <h2>Category Breakdown</h2>
-        <div class="transaction-list" id="category-breakdown-list">
-          <!-- Will be populated via JS -->
+      <div class="report-body">
+        <div class="report-chart">
+          <h2>Expenses by Category</h2>
+          <canvas id="category-chart"></canvas>
+        </div>
+        <div class="report-breakdown">
+          <h2>Category Breakdown</h2>
+          <div class="transaction-list" id="category-breakdown-list">
+            <!-- Will be populated via JS -->
+          </div>
         </div>
       </div>
     </div>
+    <section class="report-trend">
+      <h2>Monthly Trend</h2>
+      <canvas id="trend-chart"></canvas>
+    </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>

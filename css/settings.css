@@ -20,13 +20,9 @@
   }
 }
 
-.settings-section:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
-}
 
 .settings-section h2 {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-6);
   font-size: var(--text-lg);
   font-weight: 600;
   color: var(--secondary-text);
@@ -34,12 +30,12 @@
 
 .settings-grid {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 @media (min-width: 48rem) {
   .settings-grid {
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 }
 
@@ -55,10 +51,6 @@
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.setting-item:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
 
 @media (min-width: 30rem) {
   .setting-item {

@@ -8,14 +8,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const detailsModal = document.getElementById('details-modal');
   const incomeExpenseChart = document.getElementById('income-expense-chart');
   const recentTransactions = document.getElementById('recent-transactions');
+  const periodSelect = document.getElementById('dashboard-period');
 
   let expenseChartInstance = null;
   let incomeExpenseChartInstance = null;
+  let currentPeriod = 'month';
+
+  function getPeriodRange(period) {
+    switch (period) {
+      case 'month':
+        return { start: Utils.getMonthStart(), end: Utils.getMonthEnd() };
+      case 'last-month': {
+        const date = new Date();
+        date.setMonth(date.getMonth() - 1);
+        const start = new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0];
+        const end = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+        return { start, end };
+      }
+      case 'quarter':
+        return { start: Utils.getQuarterStart(), end: Utils.getQuarterEnd() };
+      case 'year':
+        return { start: Utils.getYearStart(), end: Utils.getYearEnd() };
+      case 'all':
+        return { start: null, end: null };
+      default:
+        return { start: Utils.getMonthStart(), end: Utils.getMonthEnd() };
+    }
+  }
+
+  function filterTransactionsByPeriod(transactions, period) {
+    const { start, end } = getPeriodRange(period);
+    if (!start || !end) return transactions;
+    return Utils.filterByDateRange(transactions, start, end);
+  }
 
   function renderDashboard() {
     const transactions = Storage.getTransactions();
     const categories = Storage.getCategories();
-    const totals = Utils.calculateTotals(transactions);
+    const filtered = filterTransactionsByPeriod(transactions, currentPeriod);
+    const totals = Utils.calculateTotals(filtered);
 
     // Update stat cards with compact formatting for dashboard overview
     document.getElementById('total-income').textContent = Utils.formatCurrencyCompact(totals.income);
@@ -24,9 +55,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('savings-rate').textContent = `${totals.savingsRate.toFixed(1)}%`;
 
     // Render charts
-    renderExpenseChart(transactions, categories);
-    renderIncomeExpenseChart(transactions);
-    renderRecentTransactions(transactions, categories);
+    renderExpenseChart(filtered, categories);
+    renderIncomeExpenseChart(filtered);
+    renderRecentTransactions(filtered, categories);
+  }
+
+  // Period selector change handler
+  if (periodSelect) {
+    periodSelect.addEventListener('change', (e) => {
+      currentPeriod = e.target.value;
+      renderDashboard();
+    });
   }
 
   function renderExpenseChart(transactions, categories) {
@@ -248,7 +287,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderRecentTransactions(transactions, categories) {
-    const recent = transactions.slice(-4);
+    // Sort by date descending (most recent first) then take top 4
+    const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date));
+    const recent = sorted.slice(0, 4);
 
     if (recent.length === 0) {
       recentTransactions.innerHTML = '<p class="empty-state">No transactions yet</p>';

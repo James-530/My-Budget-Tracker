@@ -596,8 +596,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (exportPeriodSelect && pdfStartDate && pdfEndDate) {
     exportPeriodSelect.addEventListener('change', () => {
       const isCustom = exportPeriodSelect.value === 'custom';
-      pdfStartDate.style.display = isCustom ? 'block' : 'none';
-      pdfEndDate.style.display = isCustom ? 'block' : 'none';
+      pdfStartDate.hidden = !isCustom;
+      pdfEndDate.hidden = !isCustom;
     });
   }
   importBtn.addEventListener('click', importData);

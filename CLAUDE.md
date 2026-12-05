@@ -331,3 +331,18 @@ Follow the existing implementation when making changes. Do not replace working s
 - Provide only a brief summary of the changes and modified files.
 
 **Important:** Do not verify the result using a browser under any circumstances, even if you believe visual verification would be helpful. Only do so if the user explicitly requests it.
+
+## Parallel Development Rules
+
+When multiple Claude Code sessions work on LAGO simultaneously:
+
+1. Each session must work only on its assigned files.
+2. Do not modify files owned by another session without permission.
+3. Do not modify shared utilities, storage, or application architecture unless assigned.
+4. Before editing, inspect the relevant files and check for changes made by other sessions.
+5. Do not overwrite, revert, or remove another session's changes.
+6. If a task requires changes outside the assigned files, stop and explain what additional changes are needed.
+7. Coordinate shared function names, HTML selectors, and data structures before implementing dependent changes.
+8. Do not assume another session has completed its work.
+9. Report modified files and any integration requirements when finished.
+10. Avoid simultaneous Git commits or other Git operations that could conflict.

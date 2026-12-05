@@ -4,7 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!document.getElementById('budget-cards')) return;
 
   const budgetCards = document.getElementById('budget-cards');
-  const addBudgetBtn = document.getElementById('add-budget-btn');
+  // Get the visible add button (FAB on mobile, header button on desktop)
+  const addBudgetBtn = (() => {
+    const buttons = document.querySelectorAll('#add-budget-btn');
+    for (const btn of buttons) {
+      if (window.getComputedStyle(btn).display !== 'none') return btn;
+    }
+    return buttons[0];
+  })();
   const modalOverlay = document.getElementById('budget-modal-overlay');
   const modal = document.getElementById('budget-modal');
   const modalClose = document.getElementById('budget-modal-close');
