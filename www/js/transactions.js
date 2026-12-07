@@ -823,7 +823,228 @@ document.addEventListener('DOMContentLoaded', () => {
 
   searchFilter.addEventListener('input', applyFilters);
 
+  // ===========================================
+  // Search Autocomplete
+  // ===========================================
+  const searchAutocomplete = document.querySelector('.search-autocomplete');
+  const searchSuggestions = document.getElementById('search-suggestions');
+  let suggestionItems = [];
+  let activeIndex = -1;
+
+  function buildSuggestions(query) {
+    const normalizedQuery = query.toLowerCase().replace(/\s+/g, ' ').trim();
+    if (normalizedQuery.length < 2) {
+      closeSuggestions();
+      return;
+    }
+
+    const transactions = Storage.getTransactions();
+    const categories = Storage.getCategories();
+
+    // Make categories available to renderSuggestions
+    buildSuggestions.categories = categories;
+
+    const matches = [];
+    for (const t of transactions) {
+      const category = Utils.getCategoryById(categories, t.categoryId);
+      const categoryName = category?.name || '';
+      const typeLabel = t.type === 'income' ? 'income' : 'expense';
+      const amountStr = t.amount.toString();
+      const formattedAmount = Utils.formatCurrency(t.amount);
+      const rawDate = t.date;
+      const formattedDate = Utils.formatDate(t.date);
+      const description = t.description;
+
+      const fields = [
+        { text: description, rank: 0, field: 'description' },
+        { text: categoryName, rank: 1, field: 'category' },
+        { text: typeLabel, rank: 2, field: 'type' },
+        { text: amountStr, rank: 3, field: 'amount' },
+        { text: formattedAmount, rank: 3, field: 'amount' },
+        { text: rawDate, rank: 3, field: 'date' },
+        { text: formattedDate, rank: 3, field: 'date' }
+      ];
+
+      let bestMatch = null;
+      for (const f of fields) {
+        const normalizedText = f.text.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (normalizedText.includes(normalizedQuery)) {
+          bestMatch = { ...f, originalText: f.text };
+          break;
+        }
+      }
+
+      if (bestMatch) {
+        matches.push({ transaction: t, match: bestMatch, rank: bestMatch.rank });
+      }
+    }
+
+    // Sort by rank, then by date descending (newest first)
+    matches.sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return new Date(b.transaction.date) - new Date(a.transaction.date);
+    });
+
+    // Deduplicate by transaction id
+    const seen = new Set();
+    suggestionItems = [];
+    for (const m of matches) {
+      if (!seen.has(m.transaction.id)) {
+        seen.add(m.transaction.id);
+        suggestionItems.push(m);
+        if (suggestionItems.length >= 8) break;
+      }
+    }
+
+    renderSuggestions(normalizedQuery);
+  }
+
+  function highlightMatch(text, query) {
+    // Skip highlight if query contains HTML special chars that could break escaping
+    if (/[&<>]/.test(query)) return Utils.escapeHtml(text);
+
+    const escaped = Utils.escapeHtml(text);
+    const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${escapedQuery})`, 'i');
+    return escaped.replace(regex, '<mark>$1</mark>');
+  }
+
+  function renderSuggestions(query) {
+    if (suggestionItems.length === 0) {
+      searchSuggestions.innerHTML = '<div class="search-suggestion-empty" role="option">No results found</div>';
+      searchSuggestions.hidden = false;
+      searchFilter.setAttribute('aria-expanded', 'true');
+      activeIndex = -1;
+      return;
+    }
+
+    searchSuggestions.innerHTML = suggestionItems.map((item, i) => {
+      const t = item.transaction;
+      const category = Utils.getCategoryById(categories, t.categoryId);
+      const categoryName = category?.name || 'Unknown';
+      const typeClass = t.type === 'income' ? 'income' : 'expense';
+      const sign = t.type === 'income' ? '+' : '-';
+
+      // Determine which field to highlight
+      let descHtml = Utils.escapeHtml(t.description);
+      let catHtml = Utils.escapeHtml(categoryName);
+      let typeHtml = Utils.escapeHtml(t.type === 'income' ? 'Income' : 'Expense');
+      let amountHtml = `${sign}${Utils.formatCurrency(t.amount)}`;
+      let dateHtml = Utils.escapeHtml(Utils.formatDate(t.date));
+
+      const hitField = item.match.field;
+      if (hitField === 'description') {
+        descHtml = highlightMatch(t.description, query);
+      } else if (hitField === 'category') {
+        catHtml = highlightMatch(categoryName, query);
+      } else if (hitField === 'type') {
+        typeHtml = highlightMatch(t.type === 'income' ? 'Income' : 'Expense', query);
+      } else if (hitField === 'amount') {
+        amountHtml = highlightMatch(`${sign}${Utils.formatCurrency(t.amount)}`, query);
+      } else if (hitField === 'date') {
+        dateHtml = highlightMatch(Utils.formatDate(t.date), query);
+      }
+
+      return `
+        <div class="search-suggestion" id="search-suggestion-${i}" role="option" data-id="${t.id}" data-index="${i}"
+          aria-selected="${i === activeIndex}">
+          <div class="search-suggestion-main">
+            <div class="search-suggestion-desc">${descHtml}</div>
+            <div class="search-suggestion-cat">${catHtml}</div>
+          </div>
+          <div class="search-suggestion-meta">
+            <div class="search-suggestion-date">${dateHtml}</div>
+            <div class="search-suggestion-amount ${typeClass}">${amountHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    searchSuggestions.hidden = false;
+    searchFilter.setAttribute('aria-expanded', 'true');
+
+    // Add mousedown listeners (not click — avoids blur race)
+    searchSuggestions.querySelectorAll('.search-suggestion').forEach(el => {
+      el.addEventListener('mousedown', (e) => {
+        e.preventDefault(); // Prevent input blur
+        const index = parseInt(el.dataset.index, 10);
+        chooseSuggestion(index);
+      });
+    });
+  }
+
+  function updateActive() {
+    const options = searchSuggestions.querySelectorAll('.search-suggestion[role="option"]');
+    options.forEach((opt, i) => {
+      const isActive = i === activeIndex;
+      opt.classList.toggle('active', isActive);
+      opt.setAttribute('aria-selected', isActive);
+    });
+    searchFilter.setAttribute('aria-activedescendant', activeIndex >= 0 ? `search-suggestion-${activeIndex}` : '');
+
+    if (activeIndex >= 0) {
+      const activeEl = searchSuggestions.querySelector(`#search-suggestion-${activeIndex}`);
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function chooseSuggestion(index) {
+    if (index < 0 || index >= suggestionItems.length) return;
+    const t = suggestionItems[index].transaction;
+    closeSuggestions();
+    showDetails(t.id);
+  }
+
+  function closeSuggestions() {
+    searchSuggestions.hidden = true;
+    searchFilter.setAttribute('aria-expanded', 'false');
+    searchFilter.removeAttribute('aria-activedescendant');
+    activeIndex = -1;
+  }
+
+  // Debounced input handler for suggestions
+  const debouncedBuildSuggestions = Utils.debounce((query) => buildSuggestions(query), 250);
+  searchFilter.addEventListener('input', (e) => {
+    debouncedBuildSuggestions(e.target.value);
+  });
+
+  // Keyboard navigation
+  searchFilter.addEventListener('keydown', (e) => {
+    if (searchSuggestions.hidden) return;
+
+    const maxIndex = suggestionItems.length - 1;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, maxIndex);
+      updateActive();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, -1);
+      updateActive();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex >= 0) {
+        chooseSuggestion(activeIndex);
+      } else {
+        closeSuggestions();
+      }
+    } else if (e.key === 'Escape') {
+      closeSuggestions();
+    }
+  });
+
+  // Click outside to close
+  document.addEventListener('click', (e) => {
+    if (searchAutocomplete && !searchAutocomplete.contains(e.target)) {
+      closeSuggestions();
+    }
+  });
+
+  // Also close suggestions when Clear Filters is clicked
   clearFiltersBtn.addEventListener('click', () => {
+    closeSuggestions();
     searchFilter.value = '';
     typeFilter.value = 'all';
     categoryFilter.value = 'all';
@@ -840,6 +1061,25 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ===========================================
+  // Skeleton Loading
+  // ===========================================
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('filter-group-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('filter-group')?.style.removeProperty('display');
+      document.getElementById('transactions-tabs-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('transactions-tabs')?.style.removeProperty('display');
+      document.getElementById('recurring-header-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('recurring-header')?.style.removeProperty('display');
+      document.getElementById('mobile-transactions-list-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('mobile-transactions-list')?.style.removeProperty('display');
+      document.getElementById('recurring-transactions-list-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('recurring-transactions-list')?.style.removeProperty('display');
+    }, 200);
+  }
+
+  // ===========================================
   // Initial Render
   // ===========================================
   renderTransactions();
@@ -847,4 +1087,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Generate due transactions on page load (silent)
   handleGenerateDue(false);
+
+  // Hide skeletons after initial render
+  hideSkeletons();
 });

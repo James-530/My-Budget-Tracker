@@ -14,12 +14,71 @@
         <button class="menu-button" id="menu-btn" aria-label="Open menu">
           <i data-lucide="menu" class="nav-icon"></i>
         </button>
+        <div class="logo">
+          <div class="logo-chart">
+            <i data-lucide="trending-up" class="logo-icon-main"></i>
+            <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+          </div>
+        </div>
         <h1 class="page-title">Dashboard</h1>
       </div>
     </header>
     <div id="sidebar-container"></div>
     <main>
-      <p>Loading LAGO...</p>
+      <div class="dashboard-container">
+        <div class="dashboard-grid" id="dashboard-grid">
+          <!-- Combined stat card: featured Balance + 3-stat grid with month selector -->
+          <div class="summary-card stat-combined stat-card skeleton" id="combined-stats-skeleton">
+            <div class="stat-header">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+            <div class="stat-hero">
+              <div class="stat-item balance-hero">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-item">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+              </div>
+              <div class="stat-item">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+              </div>
+              <div class="stat-item">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts: 2 columns on desktop -->
+          <div class="chart-container skeleton" id="expense-chart-container-skeleton">
+            <div class="skeleton-line short"></div>
+            <div class="chart-skeleton" style="aspect-ratio: 16/9;"></div>
+          </div>
+          <div class="chart-container skeleton" id="income-expense-chart-container-skeleton">
+            <div class="skeleton-line short"></div>
+            <div class="chart-skeleton" style="aspect-ratio: 16/9;"></div>
+          </div>
+
+          <!-- Recent transactions: 1 column, full width -->
+          <div class="breakdown-card recent-transactions skeleton" id="recent-transactions-skeleton">
+            <div class="skeleton-line short"></div>
+            <div class="transaction-list skeleton">
+              <div class="skeleton-txn"></div>
+              <div class="skeleton-txn"></div>
+              <div class="skeleton-txn"></div>
+              <div class="skeleton-txn"></div>
+              <div class="skeleton-txn"></div>
+            </div>
+            <div class="skeleton-line short" style="width: 8rem; margin-top: var(--space-3);"></div>
+          </div>
+        </div>
+      </div>
     </main>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/utils.js"></script>

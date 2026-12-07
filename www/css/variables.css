@@ -12,9 +12,12 @@
   --gain: #1E8A59;
   --gain-soft: #145333;
   --loss: #B83A3A;
+  --loss-light: #E08181;
   --loss-soft: #7A1F1F;
   --btn-secondary-bg: var(--rule);
   --btn-secondary-hover-bg: var(--rule);
+  --btn-shadow: 0 0.25rem 0.75rem rgba(212, 168, 67, 0.25);
+  --btn-ghost-border: var(--rule);
 
   /* Legacy aliases for backward compatibility */
   --primary-bg: var(--ink);
@@ -32,6 +35,7 @@
   --success-soft: var(--gain-soft);
   --danger: var(--loss);
   --danger-dim: var(--loss);
+  --danger-light: var(--loss-light);
   --danger-soft: var(--loss-soft);
   --warning: var(--gold);
   --warning-soft: rgba(212, 168, 67, 0.15);
@@ -97,6 +101,8 @@
   --loss-soft: #FEE2E2;
   --btn-secondary-bg: #475569;
   --btn-secondary-hover-bg: #64748B;
+  --btn-shadow: 0 0.25rem 0.75rem rgba(157, 126, 46, 0.2);
+  --btn-ghost-border: #CBD5E1;
   --accent-soft: rgba(212, 168, 67, 0.12);
   --accent-glow: transparent;
   --success-soft: var(--gain-soft);

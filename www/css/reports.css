@@ -207,20 +207,18 @@
 }
 
 .report-chart canvas {
+  display: block;
   max-width: 100%;
-  height: 15.625rem !important;
+  height: auto;
 }
 
 .report-breakdown {
   padding: var(--space-5);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
 }
 
 .report-breakdown .transaction-list {
-  flex: 1;
+  max-height: 22rem;
   overflow-y: auto;
 }
 

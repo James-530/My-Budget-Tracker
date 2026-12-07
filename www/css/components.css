@@ -2,6 +2,29 @@
    LAGO - Components
    =========================================== */
 
+/* Notification Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
 /* ===========================================
    Sidebar
    =========================================== */
@@ -678,7 +701,17 @@ input[type="date"] {
   }
 }
 
+/* Details modals: full-width vertical stack - Edit, Delete, Close */
+.modal-actions.stacked {
+  flex-direction: column;
+}
+
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  position: relative;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
@@ -686,7 +719,7 @@ input[type="date"] {
   font-family: var(--font-ui);
   cursor: pointer;
   border: none;
-  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   min-height: 2.75rem;
 }
 
@@ -694,39 +727,76 @@ input[type="date"] {
   transform: scale(0.98);
 }
 
+/* Primary - the one highlighted button per context */
 .btn-primary {
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%);
-  color: white;
-  box-shadow: 0 0.25rem 0.875rem var(--accent-glow);
+  color: #0A0E17; /* fixed dark: gold fill is the same in both themes */
+  border: none;
+  box-shadow: var(--btn-shadow);
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, var(--accent-dim) 0%, var(--accent) 100%);
-  box-shadow: 0 0.375rem 1.25rem var(--accent-glow);
   transform: translateY(-0.0625rem);
 }
 
+/* Secondary (ghost) - transparent fill, border carries the shape */
 .btn-secondary {
-  background-color: var(--btn-secondary-bg);
-  color: white;
-  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--btn-ghost-border);
 }
 
 .btn-secondary:hover {
-  background-color: var(--btn-secondary-hover-bg);
-  border-color: var(--border-strong);
+  background-color: var(--hover);
+  border-color: var(--text);
 }
 
+/* Danger - subtle red fill, red label */
 .btn-danger {
-  background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dim) 100%);
-  color: white;
-  box-shadow: 0 0.25rem 0.875rem var(--shadow-glow-danger);
+  background-color: var(--danger-soft);
+  color: var(--danger-light);
+  border: 1px solid var(--danger);
 }
 
 .btn-danger:hover {
-  background: linear-gradient(135deg, var(--danger-dim) 0%, var(--danger) 100%);
-  box-shadow: 0 0.375rem 1.25rem var(--shadow-glow-danger);
-  transform: translateY(-0.0625rem);
+  background-color: var(--danger);
+  color: white;
+}
+
+/* Disabled - reason shown via title attribute (Utils.setDisabled) */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn:disabled:hover {
+  transform: none;
+}
+
+/* Loading - label swaps for spinner, same width (Utils.setLoading) */
+.btn.btn-loading {
+  pointer-events: none;
+}
+
+.btn .btn-spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn .btn-spinner i {
+  width: 1.25rem;
+  height: 1.25rem;
+  animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* ===========================================
@@ -1012,5 +1082,117 @@ input[type="date"] {
 .action-btn.delete:hover {
   color: var(--danger);
   background-color: var(--danger-soft);
+}
+
+/* ===========================================
+   Skeleton Loading States
+   =========================================== */
+.skeleton {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.skeleton-line {
+  height: 1rem;
+  background: linear-gradient(90deg, var(--rule) 25%, var(--hover) 50%, var(--rule) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  margin: var(--space-2) var(--space-3);
+}
+
+.skeleton-line.short { width: 60%; }
+
+.chart-skeleton {
+  width: 100%;
+  background: linear-gradient(90deg, var(--rule) 25%, var(--hover) 50%, var(--rule) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-txn {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.skeleton-txn:last-child {
+  border-bottom: none;
+}
+
+.skeleton-txn > div {
+  background: linear-gradient(90deg, var(--rule) 25%, var(--hover) 50%, var(--rule) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-txn .txn-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.skeleton-txn .txn-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.skeleton-txn .txn-info .skeleton-line {
+  height: 0.875rem;
+  margin: 0 0 var(--space-1);
+}
+
+.skeleton-txn .txn-amount {
+  width: 5rem;
+  text-align: right;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+.skeleton-category-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.skeleton-category-card > div {
+  background: linear-gradient(90deg, var(--rule) 25%, var(--hover) 50%, var(--rule) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-category-card .cat-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-category-card .cat-name {
+  width: 100%;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .chart-skeleton,
+  .skeleton-txn > div,
+  .skeleton-category-card > div {
+    animation: none;
+    background: var(--rule);
+  }
 }
 

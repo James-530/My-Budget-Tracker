@@ -193,6 +193,20 @@ document.addEventListener('DOMContentLoaded', () => {
     notifyDataChanged();
   });
 
+  // Skeleton Loading
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('categories-tabs-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('categories-tabs')?.style.removeProperty('display');
+      document.getElementById('income-category-grid-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('income-categories')?.style.removeProperty('display');
+      document.getElementById('expense-category-grid-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('expense-categories')?.style.removeProperty('display');
+    }, 200);
+  }
+
   // Initial render
   renderCategories();
+  hideSkeletons();
 });

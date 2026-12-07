@@ -281,6 +281,22 @@ document.addEventListener('DOMContentLoaded', () => {
     notifyDataChanged();
   });
 
+  // Skeleton Loading
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('budgets-overview-header-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('budgets-overview-header')?.style.removeProperty('display');
+      document.getElementById('budget-overview-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('budget-overview')?.style.removeProperty('display');
+      document.getElementById('budgets-list-header-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('budgets-list-header')?.style.removeProperty('display');
+      document.getElementById('budget-cards-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('budget-cards')?.style.removeProperty('display');
+    }, 200);
+  }
+
   // Initial render
   renderBudgets();
+  hideSkeletons();
 });

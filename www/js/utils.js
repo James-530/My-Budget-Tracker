@@ -474,10 +474,20 @@ const Utils = {
     const notification = document.createElement('div');
     notification.className = `notification notification-${type}`;
     notification.textContent = message;
+
+    // Position notification above bottom navbar, avoiding FAB overlap
+    const navbar = document.querySelector('.bottom-nav');
+    const navbarHeight = navbar ? navbar.offsetHeight : 0;
+    const safeAreaBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)').trim()) || 0;
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const bottomOffsetPx = navbarHeight + safeAreaBottom + rootFontSize; // 1rem gap above navbar in pixels
+    const bottomOffsetRem = bottomOffsetPx / rootFontSize; // Convert to rem
+
     notification.style.cssText = `
       position: fixed;
-      bottom: 1.5rem;
+      bottom: ${bottomOffsetRem}rem;
       right: 1.5rem;
+      max-width: calc(100vw - 3rem);
       padding: 1rem 1.5rem;
       border-radius: 0.5rem;
       color: white;
@@ -485,11 +495,29 @@ const Utils = {
       z-index: 2000;
       animation: slideIn 0.3s ease;
       background-color: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--accent)'};
+      box-shadow: var(--shadow-lg);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     `;
     document.body.appendChild(notification);
 
+    // Notify FAB system after slideIn ends: getBoundingClientRect() includes
+    // the translateX(100%) transform, so firing earlier would measure the
+    // notification off-screen and the FAB would never adjust
+    notification.addEventListener('animationend', () => {
+      document.dispatchEvent(new CustomEvent('lago-notification-show', { detail: { element: notification }, bubbles: true }));
+    }, { once: true });
+
+    // Handle long notifications with internal scrolling
+    if (notification.scrollHeight > window.innerHeight * 0.3) {
+      notification.style.maxHeight = '30vh';
+      notification.style.overflowY = 'auto';
+      notification.style.overscrollBehavior = 'contain';
+    }
+
     setTimeout(() => {
       notification.style.animation = 'slideOut 0.3s ease';
+      document.dispatchEvent(new CustomEvent('lago-notification-hide', { detail: { element: notification }, bubbles: true }));
       setTimeout(() => notification.remove(), 300);
     }, 3000);
   },
@@ -519,6 +547,48 @@ const Utils = {
       return '"' + str.replace(/"/g, '""') + '"';
     }
     return str;
+  },
+
+  // Button loading state: same width, label swaps for spinner, second click ignored
+  setLoading(btn, isLoading) {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.loading === 'true') return; // ignore second click
+      btn.dataset.loading = 'true';
+      btn.dataset.originalHtml = btn.innerHTML;
+      btn.style.width = `${btn.offsetWidth}px`; // lock width, no layout shift
+      btn.textContent = '';
+      btn.classList.add('btn-loading');
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      const spinner = document.createElement('span');
+      spinner.className = 'btn-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      spinner.innerHTML = '<i data-lucide="loader-circle"></i>';
+      btn.appendChild(spinner);
+      this.initLucide();
+    } else {
+      if (btn.dataset.loading !== 'true') return;
+      btn.innerHTML = btn.dataset.originalHtml;
+      delete btn.dataset.originalHtml;
+      btn.dataset.loading = 'false';
+      btn.classList.remove('btn-loading');
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.style.width = '';
+      this.initLucide();
+    }
+  },
+
+  // Button disabled state with a reason the user can see (tooltip)
+  setDisabled(btn, isDisabled, reason) {
+    if (!btn) return;
+    btn.disabled = isDisabled;
+    if (isDisabled) {
+      btn.title = reason || 'This button is disabled';
+    } else {
+      btn.removeAttribute('title');
+    }
   },
 
   // Validate settings object

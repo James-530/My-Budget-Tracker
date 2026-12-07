@@ -9,7 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const endDate = document.getElementById('end-date');
   const categoryChart = document.getElementById('category-chart');
   const trendChart = document.getElementById('trend-chart');
-  const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+  // Chart.js draws on canvas, which cannot resolve CSS var() — resolve here
+  const rootStyles = getComputedStyle(document.documentElement);
+  const muted = rootStyles.getPropertyValue('--muted').trim();
+  const success = rootStyles.getPropertyValue('--success').trim();
+  const danger = rootStyles.getPropertyValue('--danger').trim();
+  const borderColor = rootStyles.getPropertyValue('--border').trim();
 
   let categoryChartInstance = null;
   let trendChartInstance = null;
@@ -132,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
-        maintainAspectRatio: false,
+        maintainAspectRatio: true,
         plugins: {
           legend: {
             position: 'bottom',
@@ -199,8 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'Income',
             data: incomeData,
-            borderColor: 'var(--success)',
-            backgroundColor: 'var(--success-soft)',
+            borderColor: success,
+            backgroundColor: 'rgba(30, 138, 89, 0.15)',
             fill: true,
             tension: 0.3,
             pointRadius: 4,
@@ -209,8 +214,8 @@ document.addEventListener('DOMContentLoaded', () => {
           {
             label: 'Expenses',
             data: expenseData,
-            borderColor: 'var(--danger)',
-            backgroundColor: 'var(--danger-soft)',
+            borderColor: danger,
+            backgroundColor: 'rgba(184, 58, 58, 0.15)',
             fill: true,
             tension: 0.3,
             pointRadius: 4,
@@ -245,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scales: {
           x: {
             grid: {
-              color: 'var(--border)',
+              color: borderColor,
               drawBorder: false
             },
             ticks: {
@@ -255,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
           y: {
             beginAtZero: true,
             grid: {
-              color: 'var(--border)',
+              color: borderColor,
               drawBorder: false
             },
             ticks: {
@@ -429,6 +434,24 @@ document.addEventListener('DOMContentLoaded', () => {
   startDate.addEventListener('change', onCustomDateChange);
   endDate.addEventListener('change', onCustomDateChange);
 
+  // Skeleton Loading
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('reports-controls-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('reports-controls')?.style.removeProperty('display');
+      document.getElementById('report-stats-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-stats')?.style.removeProperty('display');
+      document.getElementById('report-chart-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-chart')?.style.removeProperty('display');
+      document.getElementById('report-breakdown-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-breakdown')?.style.removeProperty('display');
+      document.getElementById('report-trend-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-trend')?.style.removeProperty('display');
+    }, 200);
+  }
+
   // Initial render
   renderReports();
+  hideSkeletons();
 });
