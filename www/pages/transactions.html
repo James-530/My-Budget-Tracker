@@ -33,8 +33,20 @@
 </div>
   <main>
     <section class="transactions-header">
-      <div class="filter-group" id="filter-group">
-        <input type="search" id="search-filter" placeholder="Search description..." class="search-input" aria-label="Search transactions by description">
+      <div class="filter-group skeleton" id="filter-group-skeleton">
+        <div class="skeleton-line" style="width: 12rem;"></div>
+        <div class="skeleton-line" style="width: 8rem;"></div>
+        <div class="skeleton-line" style="width: 8rem;"></div>
+        <div class="skeleton-line" style="width: 14rem;"></div>
+        <div class="skeleton-line short" style="width: 6rem;"></div>
+      </div>
+      <div class="filter-group" id="filter-group" style="display: none;">
+        <div class="search-autocomplete">
+          <input type="search" id="search-filter" placeholder="Search description..." class="search-input"
+            role="combobox" aria-expanded="false" aria-controls="search-suggestions" aria-autocomplete="list"
+            aria-label="Search transactions by description">
+          <div id="search-suggestions" class="search-suggestions" role="listbox" hidden></div>
+        </div>
         <select id="type-filter" class="select-arrow">
           <option value="all">All Types</option>
           <option value="income">Income</option>
@@ -51,9 +63,17 @@
         <button type="button" id="clear-filters" class="btn btn-secondary btn-sm" aria-label="Clear all filters">Clear Filters</button>
       </div>
       <!-- Transactions/Recurring Tabs -->
-      <div class="transactions-tabs">
+      <div class="transactions-tabs skeleton" id="transactions-tabs-skeleton">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+      <div class="transactions-tabs" id="transactions-tabs" style="display: none;">
         <button class="tab-btn active" data-tab="transactions">Transactions</button>
         <button class="tab-btn" data-tab="recurring">Recurring</button>
+      </div>
+      <div class="recurring-header skeleton" id="recurring-header-skeleton" hidden>
+        <div class="skeleton-line short" style="width: 10rem;"></div>
+        <div class="skeleton-line short" style="width: 8rem;"></div>
       </div>
       <div class="recurring-header" id="recurring-header" hidden>
         <h2>Recurring Transactions</h2>
@@ -61,10 +81,26 @@
       </div>
     </section>
     <section class="transactions-list">
-      <div class="transaction-list tab-content active" id="mobile-transactions-list">
+      <div class="transaction-list tab-content active skeleton" id="mobile-transactions-list-skeleton">
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+      </div>
+      <div class="transaction-list tab-content active" id="mobile-transactions-list" style="display: none;">
         <!-- Will be populated via JS -->
       </div>
-      <div class="transaction-list tab-content" id="recurring-transactions-list">
+      <div class="transaction-list tab-content skeleton" id="recurring-transactions-list-skeleton">
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn"></div>
+      </div>
+      <div class="transaction-list tab-content" id="recurring-transactions-list" style="display: none;">
         <!-- Will be populated via JS -->
       </div>
     </section>
@@ -138,9 +174,9 @@
         <p id="detail-amount" class="stat-value"></p>
       </div>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-danger" id="details-delete-btn">Delete Transaction</button>
+    <div class="modal-actions stacked">
       <button type="button" class="btn btn-primary" id="details-edit-btn">Edit Transaction</button>
+      <button type="button" class="btn btn-danger" id="details-delete-btn">Delete Transaction</button>
       <button type="button" class="btn btn-secondary" id="details-close-btn">Close</button>
     </div>
   </div>
@@ -237,9 +273,9 @@
         <p id="recurring-detail-amount" class="stat-value"></p>
       </div>
     </div>
-    <div class="modal-actions">
-      <button type="button" class="btn btn-danger" id="recurring-details-delete-btn">Delete</button>
+    <div class="modal-actions stacked">
       <button type="button" class="btn btn-primary" id="recurring-details-edit-btn">Edit</button>
+      <button type="button" class="btn btn-danger" id="recurring-details-delete-btn">Delete</button>
       <button type="button" class="btn btn-secondary" id="recurring-details-close-btn">Close</button>
     </div>
   </div>

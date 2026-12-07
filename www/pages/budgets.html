@@ -27,8 +27,29 @@
   <button class="fab" id="add-budget-btn" aria-label="Add budget"><i data-lucide="plus"></i></button>
   <main>
     <section class="budgets-overview">
-      <h2>Budget Overview</h2>
-      <div class="summary-card budget-overview-card">
+      <div class="section-header skeleton" id="budgets-overview-header-skeleton">
+        <div class="skeleton-line short" style="width: 10rem;"></div>
+      </div>
+      <div class="section-header" id="budgets-overview-header" style="display: none;">
+        <h2>Budget Overview</h2>
+      </div>
+      <div class="summary-card budget-overview-card skeleton" id="budget-overview-skeleton">
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+          </div>
+          <div class="stat-item">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+          </div>
+          <div class="stat-item">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+          </div>
+        </div>
+      </div>
+      <div class="summary-card budget-overview-card" id="budget-overview" style="display: none;">
         <div class="stat-grid">
           <div class="stat-item">
             <h3>Total Budgeted</h3>
@@ -46,10 +67,18 @@
       </div>
     </section>
     <section class="budgets-list">
-      <div class="section-header">
+      <div class="section-header skeleton" id="budgets-list-header-skeleton">
+        <div class="skeleton-line short" style="width: 8rem;"></div>
+      </div>
+      <div class="section-header" id="budgets-list-header" style="display: none;">
         <h2>Your Budgets</h2>
       </div>
-      <div class="budget-cards" id="budget-cards">
+      <div class="budget-cards skeleton" id="budget-cards-skeleton">
+        <div class="skeleton-budget-card"></div>
+        <div class="skeleton-budget-card"></div>
+        <div class="skeleton-budget-card"></div>
+      </div>
+      <div class="budget-cards" id="budget-cards" style="display: none;">
         <p class="empty-state">No budgets created yet. Click "+ Add" to create your first budget.</p>
       </div>
     </section>
