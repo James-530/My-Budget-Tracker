@@ -474,10 +474,20 @@ const Utils = {
     const notification = document.createElement('div');
     notification.className = `notification notification-${type}`;
     notification.textContent = message;
+
+    // Position notification above bottom navbar, avoiding FAB overlap
+    const navbar = document.querySelector('.bottom-nav');
+    const navbarHeight = navbar ? navbar.offsetHeight : 0;
+    const safeAreaBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('env(safe-area-inset-bottom)').trim()) || 0;
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const bottomOffsetPx = navbarHeight + safeAreaBottom + rootFontSize; // 1rem gap above navbar in pixels
+    const bottomOffsetRem = bottomOffsetPx / rootFontSize; // Convert to rem
+
     notification.style.cssText = `
       position: fixed;
-      bottom: 1.5rem;
+      bottom: ${bottomOffsetRem}rem;
       right: 1.5rem;
+      max-width: calc(100vw - 3rem);
       padding: 1rem 1.5rem;
       border-radius: 0.5rem;
       color: white;
@@ -485,11 +495,29 @@ const Utils = {
       z-index: 2000;
       animation: slideIn 0.3s ease;
       background-color: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--accent)'};
+      box-shadow: var(--shadow-lg);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     `;
     document.body.appendChild(notification);
 
+    // Notify FAB system after slideIn ends: getBoundingClientRect() includes
+    // the translateX(100%) transform, so firing earlier would measure the
+    // notification off-screen and the FAB would never adjust
+    notification.addEventListener('animationend', () => {
+      document.dispatchEvent(new CustomEvent('lago-notification-show', { detail: { element: notification }, bubbles: true }));
+    }, { once: true });
+
+    // Handle long notifications with internal scrolling
+    if (notification.scrollHeight > window.innerHeight * 0.3) {
+      notification.style.maxHeight = '30vh';
+      notification.style.overflowY = 'auto';
+      notification.style.overscrollBehavior = 'contain';
+    }
+
     setTimeout(() => {
       notification.style.animation = 'slideOut 0.3s ease';
+      document.dispatchEvent(new CustomEvent('lago-notification-hide', { detail: { element: notification }, bubbles: true }));
       setTimeout(() => notification.remove(), 300);
     }, 3000);
   },
