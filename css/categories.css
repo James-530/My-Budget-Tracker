@@ -123,6 +123,9 @@
   width: 1.25rem;
   height: 1.25rem;
   stroke: currentColor;
+  /* !important overrides inline size from Utils.getIcon() */
+  width: 1.25rem !important;
+  height: 1.25rem !important;
 }
 
 @media (min-width: 48rem) {
@@ -135,8 +138,11 @@
   .category-icon i,
   .category-icon svg,
   .category-icon [data-lucide] {
-    width: calc(var(--icon-size, 1.25rem) * 2);
-    height: calc(var(--icon-size, 1.25rem) * 2);
+    width: 1.75rem;
+    height: 1.75rem;
+    /* !important overrides inline size from Utils.getIcon() */
+    width: 1.75rem !important;
+    height: 1.75rem !important;
   }
 }
 

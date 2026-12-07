@@ -612,7 +612,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Skeleton Loading
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('appearance-section-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('appearance-section')?.style.removeProperty('display');
+      document.getElementById('data-section-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('data-section')?.style.removeProperty('display');
+      document.getElementById('about-section-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('about-section')?.style.removeProperty('display');
+    }, 200);
+  }
+
   // Initial load
   loadSettings();
+  hideSkeletons();
   Utils.initLucide();
 });

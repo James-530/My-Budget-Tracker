@@ -26,17 +26,61 @@
   <div id="sidebar-container"></div>
   <button class="fab" id="add-category-btn" aria-label="Add category"><i data-lucide="plus"></i></button>
   <main>
-    <section class="categories-tabs">
+    <section class="categories-tabs skeleton" id="categories-tabs-skeleton">
+      <div class="skeleton-line short"></div>
+      <div class="skeleton-line short"></div>
+    </section>
+    <section class="categories-tabs" id="categories-tabs" style="display: none;">
       <button class="tab-btn active" data-tab="income">Income Categories</button>
       <button class="tab-btn" data-tab="expense">Expense Categories</button>
     </section>
     <section class="categories-list">
-      <div id="income-categories" class="tab-content active">
+      <div class="tab-content active skeleton" id="income-category-grid-skeleton">
+        <div class="category-grid">
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+        </div>
+      </div>
+      <div id="income-categories" class="tab-content active" style="display: none;">
         <div class="category-grid" id="income-category-grid">
           <p class="empty-state">No income categories yet</p>
         </div>
       </div>
-      <div id="expense-categories" class="tab-content">
+      <div class="tab-content skeleton" id="expense-category-grid-skeleton">
+        <div class="category-grid">
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+          <div class="skeleton-category-card">
+            <div class="cat-icon"></div>
+            <div class="cat-name"></div>
+          </div>
+        </div>
+      </div>
+      <div id="expense-categories" class="tab-content" style="display: none;">
         <div class="category-grid" id="expense-category-grid">
           <p class="empty-state">No expense categories yet</p>
         </div>

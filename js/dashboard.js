@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const detailsModalOverlay = document.getElementById('details-modal-overlay');
   const detailsModal = document.getElementById('details-modal');
   const incomeExpenseChart = document.getElementById('income-expense-chart');
-  const recentTransactions = document.getElementById('recent-transactions');
+  const recentTransactions = document.getElementById('recent-transactions-list');
   const periodSelect = document.getElementById('dashboard-period');
 
   let expenseChartInstance = null;
@@ -58,6 +58,20 @@ document.addEventListener('DOMContentLoaded', () => {
     renderExpenseChart(filtered, categories);
     renderIncomeExpenseChart(filtered);
     renderRecentTransactions(filtered, categories);
+  }
+
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('combined-stats-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('combined-stats')?.style.removeProperty('display');
+      document.getElementById('expense-chart-container-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('expense-chart-container')?.style.removeProperty('display');
+      document.getElementById('income-expense-chart-container-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('income-expense-chart-container')?.style.removeProperty('display');
+      document.getElementById('recent-transactions-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('recent-transactions')?.style.removeProperty('display');
+    }, 200);
   }
 
   // Period selector change handler
@@ -330,6 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial render
   renderDashboard();
+  hideSkeletons();
 
   // Listen for storage changes
   window.addEventListener('storage', renderDashboard);

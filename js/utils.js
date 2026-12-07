@@ -521,6 +521,48 @@ const Utils = {
     return str;
   },
 
+  // Button loading state: same width, label swaps for spinner, second click ignored
+  setLoading(btn, isLoading) {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.loading === 'true') return; // ignore second click
+      btn.dataset.loading = 'true';
+      btn.dataset.originalHtml = btn.innerHTML;
+      btn.style.width = `${btn.offsetWidth}px`; // lock width, no layout shift
+      btn.textContent = '';
+      btn.classList.add('btn-loading');
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      const spinner = document.createElement('span');
+      spinner.className = 'btn-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      spinner.innerHTML = '<i data-lucide="loader-circle"></i>';
+      btn.appendChild(spinner);
+      this.initLucide();
+    } else {
+      if (btn.dataset.loading !== 'true') return;
+      btn.innerHTML = btn.dataset.originalHtml;
+      delete btn.dataset.originalHtml;
+      btn.dataset.loading = 'false';
+      btn.classList.remove('btn-loading');
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.style.width = '';
+      this.initLucide();
+    }
+  },
+
+  // Button disabled state with a reason the user can see (tooltip)
+  setDisabled(btn, isDisabled, reason) {
+    if (!btn) return;
+    btn.disabled = isDisabled;
+    if (isDisabled) {
+      btn.title = reason || 'This button is disabled';
+    } else {
+      btn.removeAttribute('title');
+    }
+  },
+
   // Validate settings object
   // Valid themes: 'dark', 'light', 'system'
   // Valid currencies: 'PHP', 'USD', 'EUR', 'GBP'

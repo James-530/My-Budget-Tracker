@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
-        maintainAspectRatio: false,
+        maintainAspectRatio: true,
         plugins: {
           legend: {
             position: 'bottom',
@@ -429,6 +429,24 @@ document.addEventListener('DOMContentLoaded', () => {
   startDate.addEventListener('change', onCustomDateChange);
   endDate.addEventListener('change', onCustomDateChange);
 
+  // Skeleton Loading
+  function hideSkeletons() {
+    // Small delay for smooth transition (min 200ms visible)
+    setTimeout(() => {
+      document.getElementById('reports-controls-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('reports-controls')?.style.removeProperty('display');
+      document.getElementById('report-stats-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-stats')?.style.removeProperty('display');
+      document.getElementById('report-chart-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-chart')?.style.removeProperty('display');
+      document.getElementById('report-breakdown-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-breakdown')?.style.removeProperty('display');
+      document.getElementById('report-trend-skeleton')?.style.setProperty('display', 'none', 'important');
+      document.getElementById('report-trend')?.style.removeProperty('display');
+    }, 200);
+  }
+
   // Initial render
   renderReports();
+  hideSkeletons();
 });

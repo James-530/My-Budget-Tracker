@@ -28,7 +28,34 @@
     <div class="dashboard-container">
       <div class="dashboard-grid" id="dashboard-grid">
         <!-- Combined stat card: featured Balance + 3-stat grid with month selector -->
-        <div class="summary-card stat-combined stat-card" id="combined-stats">
+        <div class="summary-card stat-combined stat-card skeleton" id="combined-stats-skeleton">
+          <div class="stat-header">
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line short"></div>
+          </div>
+          <div class="stat-hero">
+            <div class="stat-item balance-hero">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+            </div>
+            <div class="stat-item">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+            </div>
+            <div class="stat-item">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-card stat-combined stat-card" id="combined-stats" style="display: none;">
           <div class="stat-header">
             <h2>Overview</h2>
             <div class="period-selector">
@@ -65,19 +92,38 @@
         </div>
 
         <!-- Charts: 2 columns on desktop -->
-        <div class="chart-container">
+        <div class="chart-container skeleton" id="expense-chart-container-skeleton">
+          <div class="skeleton-line short"></div>
+          <div class="chart-skeleton" style="aspect-ratio: 16/9;"></div>
+        </div>
+        <div class="chart-container" id="expense-chart-container" style="display: none;">
           <h2>Expense Overview</h2>
           <canvas id="expense-chart"></canvas>
         </div>
-        <div class="chart-container">
+        <div class="chart-container skeleton" id="income-expense-chart-container-skeleton">
+          <div class="skeleton-line short"></div>
+          <div class="chart-skeleton" style="aspect-ratio: 16/9;"></div>
+        </div>
+        <div class="chart-container" id="income-expense-chart-container" style="display: none;">
           <h2>Income vs Expenses</h2>
           <canvas id="income-expense-chart"></canvas>
         </div>
 
         <!-- Recent transactions: 1 column, full width -->
-        <div class="breakdown-card recent-transactions">
+        <div class="breakdown-card recent-transactions skeleton" id="recent-transactions-skeleton">
+          <div class="skeleton-line short"></div>
+          <div class="transaction-list skeleton">
+            <div class="skeleton-txn"></div>
+            <div class="skeleton-txn"></div>
+            <div class="skeleton-txn"></div>
+            <div class="skeleton-txn"></div>
+            <div class="skeleton-txn"></div>
+          </div>
+          <div class="skeleton-line short" style="width: 8rem; margin-top: var(--space-3);"></div>
+        </div>
+        <div class="breakdown-card recent-transactions" id="recent-transactions" style="display: none;">
           <h2>Recent Transactions</h2>
-          <div class="transaction-list" id="recent-transactions">
+          <div class="transaction-list" id="recent-transactions-list">
             <p class="empty-state">No transactions yet</p>
           </div>
           <a href="transactions.html" class="view-all">View All</a>
