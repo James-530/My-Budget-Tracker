@@ -1,4 +1,6 @@
 // Categories page functionality
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on categories page
   if (!document.getElementById('income-category-grid')) return;
@@ -69,6 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();
+
+    // Apply stagger cascade to category list skeletons
+    Skeleton.stagger('#income-category-grid-skeleton');
+    Skeleton.stagger('#expense-category-grid-skeleton');
   }
 
   function openModal(type, categoryId = null) {
@@ -121,6 +127,88 @@ document.addEventListener('DOMContentLoaded', () => {
     window.dispatchEvent(new CustomEvent('lago-data-changed'));
   }
 
+  // FAB Dropdown handling (mobile & tablet)
+  const fabDropdown = document.getElementById('fab-dropdown');
+  const fabDropdownMenu = document.getElementById('fab-dropdown-menu');
+  const fabBtn = fabDropdown?.querySelector('.fab');
+
+  function closeFabDropdown() {
+    if (fabDropdown) {
+      fabDropdown.setAttribute('aria-expanded', 'false');
+      fabDropdownMenu.hidden = true;
+    }
+  }
+
+  function openFabDropdown() {
+    if (!fabDropdown || !fabBtn) return;
+
+    fabDropdown.setAttribute('aria-expanded', 'true');
+    fabDropdownMenu.hidden = false;
+
+    // Force layout to measure menu
+    const menuRect = fabDropdownMenu.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const menuWidth = menuRect.width || 120;
+    const menuHeight = menuRect.height || 120;
+
+    const containerRect = fabDropdown.getBoundingClientRect();
+
+    const spaceLeft = containerRect.left;
+    const spaceRight = viewportWidth - containerRect.right;
+    const spaceTop = containerRect.top;
+    const spaceBottom = viewportHeight - containerRect.bottom;
+
+    const openLeft = spaceLeft >= spaceRight && spaceLeft >= menuWidth + 16;
+    const openRight = spaceRight >= menuWidth + 16;
+    const useLeft = openLeft || !openRight;
+
+    const openUp = spaceTop >= spaceBottom && spaceTop >= menuHeight + 16;
+    const openDown = spaceBottom >= menuHeight + 16;
+    const useTop = openUp || !openDown;
+
+    if (useLeft) {
+      fabDropdown.removeAttribute('data-side');
+    } else {
+      fabDropdown.setAttribute('data-side', 'left');
+    }
+
+    if (useTop) {
+      fabDropdown.removeAttribute('data-position');
+    } else {
+      fabDropdown.setAttribute('data-position', 'top');
+    }
+  }
+
+  function toggleFabDropdown() {
+    const isExpanded = fabDropdown.getAttribute('aria-expanded') === 'true';
+    if (isExpanded) {
+      closeFabDropdown();
+    } else {
+      openFabDropdown();
+    }
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (fabDropdown && !fabDropdown.contains(e.target)) {
+      closeFabDropdown();
+    }
+  });
+
+  // Handle dropdown item clicks
+  fabDropdownMenu?.addEventListener('click', (e) => {
+    const item = e.target.closest('.fab-dropdown-item');
+    if (!item) return;
+
+    const action = item.dataset.action;
+    closeFabDropdown();
+
+    if (action === 'add-category') {
+      openModal(activeTab);
+    }
+  });
+
   // Tab switching
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -135,7 +223,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Event listeners
-  addCategoryBtn.addEventListener('click', () => openModal(activeTab));
+  // On mobile/tablet, FAB toggles dropdown; on desktop, header button opens modal directly
+  addCategoryBtn.addEventListener('click', (e) => {
+    const isMobileOrTablet = window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (isMobileOrTablet && fabDropdown) {
+      toggleFabDropdown();
+    } else {
+      openModal(activeTab);
+    }
+  });
 
   modalClose.addEventListener('click', closeModal);
   cancelBtn.addEventListener('click', closeModal);
@@ -193,20 +289,12 @@ document.addEventListener('DOMContentLoaded', () => {
     notifyDataChanged();
   });
 
-  // Skeleton Loading
-  function hideSkeletons() {
-    // Small delay for smooth transition (min 200ms visible)
-    setTimeout(() => {
-      document.getElementById('categories-tabs-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('categories-tabs')?.style.removeProperty('display');
-      document.getElementById('income-category-grid-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('income-categories')?.style.removeProperty('display');
-      document.getElementById('expense-category-grid-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('expense-categories')?.style.removeProperty('display');
-    }, 200);
-  }
-
   // Initial render
+  Skeleton.registerSection();
   renderCategories();
-  hideSkeletons();
+  Skeleton.hideSection('#categories-tabs-skeleton', () => {}, '#categories-tabs');
+  Skeleton.hideSection('#income-category-grid-skeleton', () => {}, '#income-categories');
+  Skeleton.hideSection('#expense-category-grid-skeleton', () => {
+    Skeleton.unregisterSection();
+  }, '#expense-categories');
 });

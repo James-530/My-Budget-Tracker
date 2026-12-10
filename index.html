@@ -21,9 +21,70 @@
           </div>
         </div>
         <h1 class="page-title">Dashboard</h1>
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Expand sidebar" title="Expand sidebar"><i data-lucide="chevron-right"></i></button>
       </div>
     </header>
-    <div id="sidebar-container"></div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <nav class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-chart">
+          <i data-lucide="trending-up" class="logo-icon-main"></i>
+          <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+        </div>
+        <span class="logo-text">LAGO</span>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="nav-section">
+          <span>OVERVIEW</span>
+        </li>
+        <li>
+          <a href="pages/dashboard.html">
+            <i data-lucide="layout-dashboard" class="nav-icon"></i>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-section">
+          <span>FINANCIAL MANAGEMENT</span>
+        </li>
+        <li>
+          <a href="pages/transactions.html">
+            <i data-lucide="receipt-text" class="nav-icon"></i>
+            <span class="nav-label">Transactions</span>
+          </a>
+        </li>
+        <li>
+          <a href="pages/budgets.html">
+            <i data-lucide="bar-chart-2" class="nav-icon"></i>
+            <span class="nav-label">Budgets</span>
+          </a>
+        </li>
+        <li>
+          <a href="pages/categories.html">
+            <i data-lucide="tags" class="nav-icon"></i>
+            <span class="nav-label">Categories</span>
+          </a>
+        </li>
+        <li class="nav-section">
+          <span>ANALYSIS</span>
+        </li>
+        <li>
+          <a href="pages/reports.html">
+            <i data-lucide="file-bar-chart" class="nav-icon"></i>
+            <span class="nav-label">Reports</span>
+          </a>
+        </li>
+        <li class="nav-section">
+          <span>PREFERENCES</span>
+        </li>
+        <li>
+          <a href="pages/settings.html">
+            <i data-lucide="settings" class="nav-icon"></i>
+            <span class="nav-label">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <button class="fab" id="add-transaction-btn" aria-label="Add transaction"><i data-lucide="plus"></i></button>
     <main>
       <div class="dashboard-container">
         <div class="dashboard-grid" id="dashboard-grid">
@@ -83,6 +144,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="js/utils.js"></script>
     <script src="js/storage.js"></script>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/app.js"></script>
   </body>
 </html>

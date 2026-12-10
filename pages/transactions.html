@@ -20,10 +20,76 @@
         </div>
       </div>
       <h1 class="page-title">Transactions</h1>
-      <button class="header-action" id="add-transaction-btn">+ Add</button>
+      <div class="header-dropdown" id="header-dropdown">
+        <button class="header-action" id="add-transaction-btn" aria-haspopup="true" aria-expanded="false">+ Add</button>
+        <div class="header-dropdown-menu" id="header-dropdown-menu" role="menu" hidden>
+          <button type="button" class="header-dropdown-item" role="menuitem" data-action="add-transaction"><i data-lucide="plus"></i>Add Transaction</button>
+          <button type="button" class="header-dropdown-item" role="menuitem" data-action="add-recurring"><i data-lucide="repeat"></i>Add Recurring Transaction</button>
+        </div>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Expand sidebar" title="Expand sidebar"><i data-lucide="chevron-right"></i></button>
     </div>
   </header>
-  <div id="sidebar-container"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-chart">
+        <i data-lucide="trending-up" class="logo-icon-main"></i>
+        <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+      </div>
+      <span class="logo-text">LAGO</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">
+        <span>OVERVIEW</span>
+      </li>
+      <li>
+        <a href="dashboard.html">
+          <i data-lucide="layout-dashboard" class="nav-icon"></i>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>FINANCIAL MANAGEMENT</span>
+      </li>
+      <li>
+        <a href="transactions.html">
+          <i data-lucide="receipt-text" class="nav-icon"></i>
+          <span class="nav-label">Transactions</span>
+        </a>
+      </li>
+      <li>
+        <a href="budgets.html">
+          <i data-lucide="bar-chart-2" class="nav-icon"></i>
+          <span class="nav-label">Budgets</span>
+        </a>
+      </li>
+      <li>
+        <a href="categories.html">
+          <i data-lucide="tags" class="nav-icon"></i>
+          <span class="nav-label">Categories</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>ANALYSIS</span>
+      </li>
+      <li>
+        <a href="reports.html">
+          <i data-lucide="file-bar-chart" class="nav-icon"></i>
+          <span class="nav-label">Reports</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>PREFERENCES</span>
+      </li>
+      <li>
+        <a href="settings.html">
+          <i data-lucide="settings" class="nav-icon"></i>
+          <span class="nav-label">Settings</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
   <div class="fab-dropdown" id="fab-dropdown">
   <button class="fab" id="add-transaction-btn" aria-label="Add transaction" aria-haspopup="true" aria-expanded="false"><i data-lucide="plus"></i></button>
   <div class="fab-dropdown-menu" id="fab-dropdown-menu" role="menu" hidden>
@@ -82,23 +148,23 @@
     </section>
     <section class="transactions-list">
       <div class="transaction-list tab-content active skeleton" id="mobile-transactions-list-skeleton">
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
       </div>
       <div class="transaction-list tab-content active" id="mobile-transactions-list" style="display: none;">
         <!-- Will be populated via JS -->
       </div>
       <div class="transaction-list tab-content skeleton" id="recurring-transactions-list-skeleton">
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
-        <div class="skeleton-txn"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
+        <div class="skeleton-txn skeleton-item"></div>
       </div>
       <div class="transaction-list tab-content" id="recurring-transactions-list" style="display: none;">
         <!-- Will be populated via JS -->
@@ -283,8 +349,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
-  <script src="../js/app.js"></script>
+  <script type="module" src="../js/app.js"></script>
   <script src="../js/fab.js"></script>
-  <script src="../js/transactions.js"></script>
+  <script type="module" src="../js/transactions.js"></script>
 </body>
 </html>

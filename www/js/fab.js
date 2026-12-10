@@ -1,4 +1,4 @@
-// FAB (Floating Action Button) - Draggable, Mobile-Only
+// FAB (Floating Action Button) - Draggable, Mobile & Tablet
 // Initializes draggable FAB that persists position in localStorage
 
 (function () {
@@ -7,12 +7,12 @@
   const FAB_STORAGE_KEY = 'lago_fab'; // one position shared across all pages
   const DRAG_THRESHOLD = 16; // px movement to distinguish drag from tap
   const HEADER_HEIGHT = 4; // rem
-  const BOTTOM_NAV_HEIGHT = 4; // rem
+  const BOTTOM_NAV_HEIGHT = 5; // rem: 4rem items + 0.5rem top/bottom nav padding
   const FAB_SIZE = 3.5; // rem
-  const EDGE_PADDING = 1.5; // rem - padding from left/right screen edges
+  const EDGE_PADDING = 1.5; // rem - consistent horizontal margin on all breakpoints
   const VERTICAL_PADDING = 1; // rem - padding from top/bottom screen edges
 
-  // FAB position coordination with notifications
+  // FAB position coordination with notifications and the More menu
   let fabOriginalPosition = null;
   let isFabAdjusted = false;
 
@@ -47,10 +47,28 @@
     const edgePaddingPx = parseRem(EDGE_PADDING);
     const verticalPaddingPx = parseRem(VERTICAL_PADDING);
 
-    const minLeft = edgePaddingPx;
+    // On tablet (no bottom nav), use 0 for bottom nav height
+    const isMobile = window.innerWidth <= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const isTablet = window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize) &&
+                     window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const effectiveBottomNavHeight = isMobile ? bottomNavHeightPx : 0;
+
+    // Account for sidebar on tablet (collapsed: 4rem, expanded: var(--sidebar-width))
+    let sidebarOffset = 0;
+    if (isTablet) {
+      const body = document.body;
+      if (body.classList.contains('sidebar-expanded')) {
+        const style = getComputedStyle(document.documentElement);
+        sidebarOffset = parseFloat(style.getPropertyValue('--sidebar-width')) * parseFloat(style.fontSize);
+      } else {
+        sidebarOffset = parseRem(4);
+      }
+    }
+
+    const minLeft = edgePaddingPx + sidebarOffset;
     const maxLeft = viewportWidth - fabWidth - edgePaddingPx;
     const minTop = headerHeightPx + verticalPaddingPx;
-    const maxTop = viewportHeight - fabHeight - bottomNavHeightPx - safeAreaBottom - verticalPaddingPx;
+    const maxTop = viewportHeight - fabHeight - effectiveBottomNavHeight - safeAreaBottom - verticalPaddingPx;
 
     return {
       left: Math.max(minLeft, Math.min(maxLeft, left)),
@@ -185,8 +203,8 @@
     const container = getFabContainer(fab);
     const isInDropdown = container !== fab;
 
-    // Only initialize on mobile
-    if (window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize)) {
+    // Only initialize on mobile and tablet (up to 64rem)
+    if (window.innerWidth > 64 * parseFloat(getComputedStyle(document.documentElement).fontSize)) {
       return;
     }
 
@@ -198,9 +216,23 @@
       const clamped = clampPosition(container, saved.left, saved.top);
       applyPosition(container, clamped.left, clamped.top);
     } else {
-      // Set initial position: bottom-right above bottom nav
-      const initialLeft = window.innerWidth - parseRem(FAB_SIZE) - parseRem(EDGE_PADDING);
-      const initialTop = window.innerHeight - parseRem(FAB_SIZE) - parseRem(BOTTOM_NAV_HEIGHT) - getSafeAreaBottom() - parseRem(VERTICAL_PADDING);
+      // Set initial position: bottom-right
+      // On mobile: above bottom nav; on tablet: above viewport bottom (no bottom nav), account for sidebar
+      const isMobile = window.innerWidth <= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const isTablet = window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize) &&
+                       window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      let sidebarOffset = 0;
+      if (isTablet) {
+        const body = document.body;
+        if (body.classList.contains('sidebar-expanded')) {
+          const style = getComputedStyle(document.documentElement);
+          sidebarOffset = parseFloat(style.getPropertyValue('--sidebar-width')) * parseFloat(style.fontSize);
+        } else {
+          sidebarOffset = parseRem(4.5);
+        }
+      }
+      const initialLeft = window.innerWidth - parseRem(FAB_SIZE) - parseRem(EDGE_PADDING) - sidebarOffset;
+      const initialTop = window.innerHeight - parseRem(FAB_SIZE) - (isMobile ? parseRem(BOTTOM_NAV_HEIGHT) : 0) - getSafeAreaBottom() - parseRem(VERTICAL_PADDING);
       const clamped = clampPosition(container, initialLeft, initialTop);
       applyPosition(container, clamped.left, clamped.top);
     }
@@ -211,13 +243,17 @@
     let startLeft = 0;
     let startTop = 0;
     let hasMoved = false;
+    let captured = false; // true once this gesture has taken pointer capture
 
     function onPointerDown(e) {
-      // Only handle primary button / touch
+      // Only handle primary button / touch, and only when pressing the FAB
+      // itself (not dropdown menu items)
       if (e.button !== 0 && e.pointerType !== 'touch') return;
+      if (!e.target.closest('.fab')) return;
 
       isDragging = true;
       hasMoved = false;
+      captured = false;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
 
@@ -226,8 +262,12 @@
       startTop = rect.top;
 
       fab.classList.add('dragging');
-      container.setPointerCapture(e.pointerId);
 
+      // No setPointerCapture here: capturing on pointerdown retargets the
+      // pointerup to this container, so the browser dispatches the click to
+      // .fab-dropdown (the common ancestor) instead of the .fab button and
+      // the page's click handler never runs. Capture is taken in
+      // onPointerMove once a real drag starts.
       e.preventDefault();
     }
 
@@ -240,6 +280,15 @@
 
       if (distance > DRAG_THRESHOLD) {
         hasMoved = true;
+      }
+
+      // Take capture only once a real drag starts: a tap never captures, so
+      // the browser's click lands on the .fab button as normal. Mid-drag the
+      // pointer may leave the container, so capture keeps the move/up events
+      // flowing to these listeners.
+      if (hasMoved && !captured) {
+        captured = true;
+        container.setPointerCapture(e.pointerId);
       }
 
       if (hasMoved) {
@@ -261,13 +310,29 @@
         const viewportWidth = window.innerWidth;
         const fabCenterX = rect.left + rect.width / 2;
 
-        // Snap to nearest side (left or right)
+        // Snap to nearest side (left or right) on ALL breakpoints (mobile & tablet)
+        // Account for sidebar on tablet
+        const isMobileOrTablet = window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+        let sidebarOffset = 0;
+        if (isMobileOrTablet) {
+          const isTablet = window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+          if (isTablet) {
+            const body = document.body;
+            if (body.classList.contains('sidebar-expanded')) {
+              const style = getComputedStyle(document.documentElement);
+              sidebarOffset = parseFloat(style.getPropertyValue('--sidebar-width')) * parseFloat(style.fontSize);
+            } else {
+              sidebarOffset = parseRem(4.5);
+            }
+          }
+        }
+
         let finalLeft;
         if (fabCenterX < viewportWidth / 2) {
-          // Snap to left side
-          finalLeft = parseRem(EDGE_PADDING);
+          // Snap to left side (after sidebar on tablet)
+          finalLeft = parseRem(EDGE_PADDING) + sidebarOffset;
         } else {
-          // Snap to right side
+          // Snap to right side (sidebar is on LEFT, doesn't affect right edge)
           finalLeft = viewportWidth - parseRem(FAB_SIZE) - parseRem(EDGE_PADDING);
         }
 
@@ -315,11 +380,24 @@
     window.addEventListener('resize', () => {
       const rect = container.getBoundingClientRect();
       const clamped = clampPosition(container, rect.left, rect.top);
-      applyPosition(container, clamped.left, clamped.top);
 
-      // Re-check mobile/desktop visibility
-      const isMobile = window.innerWidth <= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-      if (isMobile) {
+      // Smooth transition when sidebar expands/collapses on tablet
+      // Also smooth transition on mobile for breakpoint changes
+      const isMobileOrTablet = window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const isTablet = window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize) &&
+                       window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (isMobileOrTablet) {
+        container.style.transition = 'left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      }
+      applyPosition(container, clamped.left, clamped.top);
+      if (isMobileOrTablet) {
+        setTimeout(() => {
+          container.style.transition = '';
+        }, 300);
+      }
+
+      // Re-check mobile/tablet/desktop visibility
+      if (isMobileOrTablet) {
         fab.style.display = 'flex';
       } else {
         fab.style.display = 'none';
@@ -334,7 +412,62 @@
       }
     });
 
+    // Listen for sidebar toggle on tablet to re-position FAB
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener('click', () => {
+        // Small delay to allow body.sidebar-expanded class to toggle
+        setTimeout(() => {
+          const rect = container.getBoundingClientRect();
+          const viewportWidth = window.innerWidth;
+          const fabCenterX = rect.left + rect.width / 2;
+          const isTablet = window.innerWidth > 48 * parseFloat(getComputedStyle(document.documentElement).fontSize) &&
+                           window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+          let targetLeft;
+          if (isTablet) {
+            // Determine if FAB is on left side (should snap to sidebar edge) or right side
+            if (fabCenterX < viewportWidth / 2) {
+              // FAB is on left - snap to sidebar edge
+              const body = document.body;
+              let sidebarOffset = 0;
+              if (body.classList.contains('sidebar-expanded')) {
+                const style = getComputedStyle(document.documentElement);
+                sidebarOffset = parseFloat(style.getPropertyValue('--sidebar-width')) * parseFloat(style.fontSize);
+              } else {
+                sidebarOffset = parseRem(4.5);
+              }
+              targetLeft = parseRem(EDGE_PADDING) + sidebarOffset;
+            } else {
+              // FAB is on right - just clamp current position
+              targetLeft = rect.left;
+            }
+          } else {
+            targetLeft = rect.left;
+          }
+
+          const clamped = clampPosition(container, targetLeft, rect.top);
+          container.style.transition = 'left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          applyPosition(container, clamped.left, clamped.top);
+          setTimeout(() => {
+            container.style.transition = '';
+            savePosition(clamped.left, clamped.top);
+          }, 300);
+        }, 0);
+      });
+    }
+
     document.addEventListener('lago-notification-hide', () => {
+      restoreFabPosition();
+    });
+
+    // Move FAB out of the way of the bottom-nav More menu (same as notifications)
+    document.addEventListener('lago-more-menu-open', () => {
+      const moreMenu = document.getElementById('bottom-nav-more-menu');
+      if (moreMenu) adjustFabForNotification(moreMenu);
+    });
+
+    document.addEventListener('lago-more-menu-close', () => {
       restoreFabPosition();
     });
   }

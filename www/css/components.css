@@ -69,16 +69,17 @@
   height: var(--header-height);
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   padding: 0 var(--space-5);
   border-bottom: 1px solid var(--border);
   letter-spacing: 0.05em;
+  transition: justify-content 350ms ease-in-out, padding 350ms ease-in-out;
 }
 
 .logo-chart {
   position: relative;
   width: 2rem;
   height: 2rem;
-  margin-right: 0.6rem;
   flex-shrink: 0;
   border: 2px solid var(--accent);
   border-radius: 50%;
@@ -86,6 +87,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--ink);
+  transition: margin-right 350ms ease-in-out;
 }
 
 .logo-icon-main {
@@ -108,30 +110,84 @@
 
 .logo-text {
   font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms;
+}
+
+/* Base state (mobile drawer): left-aligned */
+.sidebar .logo {
+  justify-content: flex-start;
+}
+
+/* Desktop (≥ 64rem): logo left-aligned with nav */
+@media (min-width: 64rem) {
+  .sidebar .logo {
+    justify-content: flex-start;
+    padding: 0 var(--space-5);
+  }
+  .sidebar .logo-chart {
+    margin-right: 0.6rem;
+  }
+  .sidebar .logo-text {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Tablet (48rem - 64rem): collapsed/expanded states */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  /* Collapsed state (default): logo centered, only icon visible */
+  .sidebar:not(.expanded) .logo {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+  .sidebar:not(.expanded) .logo-chart {
+    margin-right: 0;
+  }
+  .sidebar:not(.expanded) .logo-text {
+    opacity: 0;
+    visibility: hidden;
+    width: 0;
+    overflow: hidden;
+  }
+
+  /* Expanded state: logo left-aligned, text visible */
+  .sidebar.expanded .logo {
+    justify-content: flex-start;
+    padding: 0 var(--space-5);
+  }
+  .sidebar.expanded .logo-chart {
+    margin-right: 0.6rem;
+  }
+  .sidebar.expanded .logo-text {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 .sidebar-nav {
   list-style: none;
   margin: 0;
-  padding: var(--space-5) var(--space-3);
+  padding: var(--space-4) var(--space-2);
   flex: 1;
   overflow-y: auto;
 }
 
 .sidebar-nav li {
-  margin-bottom: var(--space-2);
+  margin: 0;
 }
 
 .sidebar-nav a {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   color: var(--secondary-text);
   text-decoration: none;
   border-radius: var(--radius-md);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-  font-size: var(--text-base);
+  transition: background-color var(--transition-fast), color var(--transition-fast), justify-content 350ms ease-in-out, padding 350ms ease-in-out, gap 350ms ease-in-out;
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -152,8 +208,21 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-text);
-  padding: var(--space-3) var(--space-4) var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-1);
   pointer-events: none;
+  margin: 0;
+  transition: opacity 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms, height 350ms ease-in-out, padding 350ms ease-in-out, margin 350ms ease-in-out;
+}
+
+/* Precise sidebar nav spacing - 8px/16px */
+.nav-section + li {
+  margin-top: var(--space-2); /* 8px: section → first item */
+}
+li:not(.nav-section) + .nav-section {
+  margin-top: var(--space-4); /* 16px: last item → next section */
+}
+li:not(.nav-section) + li:not(.nav-section) {
+  margin-top: var(--space-2); /* 8px: between items in same section */
 }
 
 .nav-icon {
@@ -162,6 +231,11 @@
   flex-shrink: 0;
   stroke: currentColor;
   display: block;
+  transition: transform 350ms ease-in-out;
+}
+
+.nav-label {
+  transition: opacity 200ms ease-in-out 50ms, transform 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms;
 }
 
 .menu-button {
@@ -180,17 +254,207 @@
   background-color: var(--hover);
 }
 
-@media (min-width: 48rem) {
+/* Tablet (48rem - 64rem): Collapsed sidebar with icons only */
+@media (min-width: 48rem) and (max-width: 64rem) {
   .sidebar {
     left: 0;
     position: fixed;
     height: 100vh;
+    width: 4rem;
+    transition: width 350ms ease-in-out;
   }
   .sidebar-overlay {
     display: none;
   }
   .menu-button {
     display: none;
+  }
+
+  /* Collapsed state (default): icons centered, no text */
+  .sidebar.collapsed .sidebar-nav a,
+  .sidebar:not(.expanded) .sidebar-nav a {
+    justify-content: center;
+    padding: var(--space-2) var(--space-3);
+    gap: 0;
+    transition: justify-content 350ms ease-in-out, padding 350ms ease-in-out, gap 350ms ease-in-out;
+  }
+
+  .sidebar.collapsed .logo,
+  .sidebar:not(.expanded) .logo {
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    transition: justify-content 350ms ease-in-out, padding 350ms ease-in-out, gap 350ms ease-in-out;
+  }
+  .sidebar.collapsed .logo-chart,
+  .sidebar:not(.expanded) .logo-chart {
+    margin-right: 0;
+    transition: margin-right 350ms ease-in-out;
+  }
+  .sidebar.collapsed .logo-text,
+  .sidebar:not(.expanded) .logo-text {
+    opacity: 0;
+    visibility: hidden;
+    width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: opacity 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms;
+  }
+
+  .sidebar.collapsed .nav-icon,
+  .sidebar:not(.expanded) .nav-icon {
+    flex-shrink: 0;
+    transition: transform 350ms ease-in-out;
+  }
+  .sidebar.collapsed .nav-label,
+  .sidebar:not(.expanded) .nav-label {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-0.5rem);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 200ms ease-in-out 50ms, transform 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms;
+  }
+
+  /* Section titles: hide completely in collapsed, no space reserved */
+  .sidebar.collapsed .nav-section,
+  .sidebar:not(.expanded) .nav-section {
+    opacity: 0;
+    visibility: hidden;
+    height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    transition: opacity 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms, height 350ms ease-in-out, padding 350ms ease-in-out, margin 350ms ease-in-out;
+  }
+
+  /* Expanded state on tablet (when toggled) */
+  .sidebar.expanded {
+    width: var(--sidebar-width);
+    transition: width 350ms ease-in-out;
+  }
+  .sidebar.expanded .sidebar-nav a {
+    justify-content: flex-start;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+    transition: justify-content 350ms ease-in-out, padding 350ms ease-in-out, gap 350ms ease-in-out;
+  }
+  .sidebar.expanded .nav-icon {
+    transform: translateX(0);
+    transition: transform 350ms ease-in-out;
+  }
+  .sidebar.expanded .nav-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    transition: opacity 200ms ease-in-out 50ms, transform 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms;
+  }
+  .sidebar.expanded .nav-section {
+    opacity: 1;
+    visibility: visible;
+    height: auto;
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    margin: 0;
+    transition: opacity 200ms ease-in-out 50ms, visibility 200ms ease-in-out 50ms, height 350ms ease-in-out, padding 350ms ease-in-out, margin 350ms ease-in-out;
+  }
+  .sidebar.expanded .nav-section + li {
+    margin-top: var(--space-2); /* 8px: section → first item */
+  }
+  .sidebar.expanded li:not(.nav-section) + .nav-section {
+    margin-top: var(--space-4); /* 16px: last item → next section */
+  }
+  .sidebar.expanded li:not(.nav-section) + li:not(.nav-section) {
+    margin-top: var(--space-2); /* 8px: between items in same section */
+  }
+
+  /* Header and main adjust for collapsed sidebar */
+  header {
+    left: 4rem;
+  }
+  main {
+    flex: 1;
+    margin-left: 4rem;
+    max-width: calc(100vw - 4rem);
+    padding: var(--space-6);
+    padding-top: calc(var(--header-height) + var(--space-6));
+  }
+
+  /* Header/main adjust for expanded sidebar on tablet - animate only on sidebar toggle */
+  body.sidebar-expanded header {
+    left: var(--sidebar-width);
+    transition: left 350ms ease-in-out;
+  }
+  body.sidebar-expanded main {
+    margin-left: var(--sidebar-width);
+    max-width: calc(100vw - var(--sidebar-width));
+    transition: margin-left 350ms ease-in-out, max-width 350ms ease-in-out;
+  }
+
+  /* Sidebar toggle button in header (tablet only) */
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    background: none;
+    border: none;
+    color: var(--primary-text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+  .sidebar-toggle [data-lucide],
+  .sidebar-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  body.sidebar-expanded .sidebar-toggle [data-lucide],
+  body.sidebar-expanded .sidebar-toggle svg {
+    transform: rotate(180deg) !important;
+  }
+  .sidebar-toggle:hover {
+    background-color: var(--hover);
+  }
+}
+
+/* Desktop (≥ 64rem): Full sidebar */
+@media (min-width: 64rem) {
+  .sidebar {
+    left: 0;
+    position: fixed;
+    height: 100vh;
+    width: var(--sidebar-width);
+  }
+  .sidebar-overlay {
+    display: none;
+  }
+  .menu-button {
+    display: none;
+  }
+  .sidebar-toggle {
+    display: none;
+  }
+
+  header {
+    left: var(--sidebar-width);
+  }
+  main {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    max-width: calc(100vw - var(--sidebar-width));
+    padding: var(--space-8);
+    padding-top: calc(var(--header-height) + var(--space-8));
+  }
+  .sidebar .nav-section + li {
+    margin-top: var(--space-2);
+  }
+  .sidebar li:not(.nav-section) + .nav-section {
+    margin-top: var(--space-4);
+  }
+  .sidebar li:not(.nav-section) + li:not(.nav-section) {
+    margin-top: var(--space-2);
   }
 }
 
@@ -278,6 +542,11 @@
     min-width: 0;
     word-break: break-word;
     overflow-wrap: anywhere;
+  }
+
+  /* Hide sidebar toggle on mobile (menu button used instead) */
+  .sidebar-toggle {
+    display: none;
   }
 }
 
@@ -607,6 +876,11 @@ tr:last-child td {
   color: var(--secondary-text);
 }
 
+/* Form submit button spacing - consistent 32px (2rem) before primary action */
+.form-submit {
+  margin-top: var(--space-8);
+}
+
 .form-group input,
 .form-group select {
   width: 100%;
@@ -688,7 +962,7 @@ input[type="date"] {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-top: var(--space-8);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
 }
@@ -800,7 +1074,7 @@ input[type="date"] {
 }
 
 /* ===========================================
-   Floating Action Button (FAB) - Mobile Only
+   Floating Action Button (FAB) - Mobile & Tablet
    =========================================== */
 .fab {
   position: fixed;
@@ -813,13 +1087,13 @@ input[type="date"] {
   box-shadow: none;
   display: none;
   align-items: center;
+  cursor: pointer;
   justify-content: center;
   cursor: grab;
   z-index: 150;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
   touch-action: none;
-  bottom: calc(4rem + var(--space-6) + env(safe-area-inset-bottom, 0));
-  right: var(--space-6);
+  /* Positioning handled by JS via left/top for all breakpoints */
 }
 
 .fab:hover {
@@ -828,7 +1102,6 @@ input[type="date"] {
 }
 
 .fab:active {
-  cursor: grabbing;
   transform: scale(0.95);
 }
 
@@ -838,7 +1111,6 @@ input[type="date"] {
 }
 
 .fab.dragging {
-  cursor: grabbing;
   transform: scale(1.05);
   z-index: 200;
 }
@@ -855,7 +1127,30 @@ input[type="date"] {
   .fab {
     display: flex;
   }
+  .fab-hide-mobile {
+    display: none;
+  }
 
+  .fab-dropdown {
+    display: block;
+  }
+
+  .header-action {
+    display: none;
+  }
+}
+
+/* Tablet (48rem - 64rem): Show FAB on all pages, hide header action */
+@media (min-width: 48rem) and (max-width: 64rem) {
+  .fab {
+    display: flex;
+  }
+  .fab-hide-mobile {
+    display: flex;
+  }
+  .fab-dropdown {
+    display: block;
+  }
   .header-action {
     display: none;
   }
@@ -1040,7 +1335,7 @@ input[type="date"] {
   border-radius: var(--radius-md);
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .fab-dropdown {
     display: block;
   }
@@ -1193,6 +1488,113 @@ input[type="date"] {
   .skeleton-category-card > div {
     animation: none;
     background: var(--rule);
+  }
+}
+
+/* ===========================================
+   Skeleton Animation Enhancements
+   =========================================== */
+
+/* 1. Shimmer + Fade (replaces infinite shimmer) */
+@keyframes shimmer-once {
+  0% { background-position: -200% 0; opacity: 1; }
+  50% { opacity: 1; }
+  100% { background-position: 200% 0; opacity: 0; }
+}
+
+@keyframes shimmer-fade-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.skeleton-item {
+  animation: shimmer-once 800ms ease-in-out forwards, shimmer-fade-out 200ms 800ms forwards;
+}
+
+
+/* 3. Stagger cascade delays */
+.skeleton-stagger-1  { animation-delay: 0ms; }
+.skeleton-stagger-2  { animation-delay: 60ms; }
+.skeleton-stagger-3  { animation-delay: 120ms; }
+.skeleton-stagger-4  { animation-delay: 180ms; }
+.skeleton-stagger-5  { animation-delay: 240ms; }
+.skeleton-stagger-6  { animation-delay: 300ms; }
+.skeleton-stagger-7  { animation-delay: 360ms; }
+.skeleton-stagger-8  { animation-delay: 420ms; }
+.skeleton-stagger-9  { animation-delay: 480ms; }
+.skeleton-stagger-10 { animation-delay: 540ms; }
+.skeleton-stagger-11 { animation-delay: 600ms; }
+.skeleton-stagger-12 { animation-delay: 660ms; }
+
+/* Reduced motion overrides for new animations */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-item,
+  .skeleton-chart,
+  .skeleton-stagger-1,
+  .skeleton-stagger-2,
+  .skeleton-stagger-3,
+  .skeleton-stagger-4,
+  .skeleton-stagger-5,
+  .skeleton-stagger-6,
+  .skeleton-stagger-7,
+  .skeleton-stagger-8,
+  .skeleton-stagger-9,
+  .skeleton-stagger-10,
+  .skeleton-stagger-11,
+  .skeleton-stagger-12 {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    animation-delay: 0 !important;
+  }
+
+/* 4. Content reveal animation - fades in actual content after skeleton removal */
+@keyframes content-reveal {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.content-reveal {
+  animation: content-reveal 400ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* 5. Stagger cascade for content reveal */
+.content-reveal-1  { animation-delay: 0ms; }
+.content-reveal-2  { animation-delay: 60ms; }
+.content-reveal-3  { animation-delay: 120ms; }
+.content-reveal-4  { animation-delay: 180ms; }
+.content-reveal-5  { animation-delay: 240ms; }
+.content-reveal-6  { animation-delay: 300ms; }
+.content-reveal-7  { animation-delay: 360ms; }
+.content-reveal-8  { animation-delay: 420ms; }
+.content-reveal-9  { animation-delay: 480ms; }
+.content-reveal-10 { animation-delay: 540ms; }
+.content-reveal-11 { animation-delay: 600ms; }
+.content-reveal-12 { animation-delay: 660ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .content-reveal-1,
+  .content-reveal-2,
+  .content-reveal-3,
+  .content-reveal-4,
+  .content-reveal-5,
+  .content-reveal-6,
+  .content-reveal-7,
+  .content-reveal-8,
+  .content-reveal-9,
+  .content-reveal-10,
+  .content-reveal-11,
+  .content-reveal-12 {
+    animation-delay: 0 !important;
   }
 }
 

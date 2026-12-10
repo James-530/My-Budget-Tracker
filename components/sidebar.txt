@@ -14,7 +14,7 @@
     <li>
       <a href="dashboard.html">
         <i data-lucide="layout-dashboard" class="nav-icon"></i>
-        Dashboard
+        <span class="nav-label">Dashboard</span>
       </a>
     </li>
     <li class="nav-section">
@@ -23,19 +23,19 @@
     <li>
       <a href="transactions.html">
         <i data-lucide="receipt-text" class="nav-icon"></i>
-        Transactions
+        <span class="nav-label">Transactions</span>
       </a>
     </li>
     <li>
       <a href="budgets.html">
         <i data-lucide="bar-chart-2" class="nav-icon"></i>
-        Budgets
+        <span class="nav-label">Budgets</span>
       </a>
     </li>
     <li>
       <a href="categories.html">
         <i data-lucide="tags" class="nav-icon"></i>
-        Categories
+        <span class="nav-label">Categories</span>
       </a>
     </li>
     <li class="nav-section">
@@ -44,7 +44,7 @@
     <li>
       <a href="reports.html">
         <i data-lucide="file-bar-chart" class="nav-icon"></i>
-        Reports
+        <span class="nav-label">Reports</span>
       </a>
     </li>
     <li class="nav-section">
@@ -53,7 +53,7 @@
     <li>
       <a href="settings.html">
         <i data-lucide="settings" class="nav-icon"></i>
-        Settings
+        <span class="nav-label">Settings</span>
       </a>
     </li>
   </ul>

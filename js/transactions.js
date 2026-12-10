@@ -1,4 +1,6 @@
 // Transactions page functionality
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on transactions page
   if (!document.getElementById('mobile-transactions-list')) return;
@@ -185,6 +187,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    // Apply stagger animation to skeleton items
+    Skeleton.stagger('#mobile-transactions-list-skeleton');
+
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();
   }
@@ -364,6 +369,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     Utils.initLucide();
+
+    // Apply stagger animation to recurring skeleton items
+    Skeleton.stagger('#recurring-transactions-list-skeleton');
   }
 
   function calculateNextDue(rt) {
@@ -722,14 +730,69 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Header add-button dropdown (desktop only, mirrors bottom-nav More menu rules)
+  const headerDropdown = document.getElementById('header-dropdown');
+  const headerDropdownMenu = document.getElementById('header-dropdown-menu');
+
+  function closeHeaderDropdown() {
+    if (headerDropdown) {
+      headerDropdown.setAttribute('aria-expanded', 'false');
+      headerDropdownMenu.hidden = true;
+    }
+  }
+
+  function toggleHeaderDropdown() {
+    const isExpanded = headerDropdown.getAttribute('aria-expanded') === 'true';
+    headerDropdown.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+    headerDropdownMenu.hidden = !isExpanded;
+  }
+
+  // Close on outside click
+  document.addEventListener('click', (e) => {
+    if (headerDropdown && !headerDropdown.contains(e.target)) {
+      closeHeaderDropdown();
+    }
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && headerDropdown?.getAttribute('aria-expanded') === 'true') {
+      closeHeaderDropdown();
+    }
+  });
+
+  // Close when shrinking below desktop width
+  window.addEventListener('resize', () => {
+    if (window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize)) {
+      closeHeaderDropdown();
+    }
+  });
+
+  // Handle menu item clicks
+  headerDropdownMenu?.addEventListener('click', (e) => {
+    const item = e.target.closest('.header-dropdown-item');
+    if (!item) return;
+
+    const action = item.dataset.action;
+    closeHeaderDropdown();
+
+    if (action === 'add-transaction') {
+      openModal();
+    } else if (action === 'add-recurring') {
+      openRecurringModal();
+    }
+  });
+
   // ===========================================
   // Event Listeners - Normal Transactions (restored from HEAD)
   // ===========================================
-  // On mobile, FAB toggles dropdown; on desktop, header button opens modal directly
+  // On mobile and tablet (up to 64rem), FAB toggles dropdown; on desktop, header button toggles the header dropdown
   addTransactionBtn.addEventListener('click', (e) => {
-    const isMobile = window.innerWidth <= 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (isMobile && fabDropdown) {
+    const isMobileOrTablet = window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (isMobileOrTablet && fabDropdown) {
       toggleFabDropdown();
+    } else if (!isMobileOrTablet && headerDropdown) {
+      toggleHeaderDropdown();
     } else {
       openModal();
     }
@@ -1064,24 +1127,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // Skeleton Loading
   // ===========================================
   function hideSkeletons() {
-    // Small delay for smooth transition (min 200ms visible)
-    setTimeout(() => {
-      document.getElementById('filter-group-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('filter-group')?.style.removeProperty('display');
-      document.getElementById('transactions-tabs-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('transactions-tabs')?.style.removeProperty('display');
-      document.getElementById('recurring-header-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('recurring-header')?.style.removeProperty('display');
-      document.getElementById('mobile-transactions-list-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('mobile-transactions-list')?.style.removeProperty('display');
-      document.getElementById('recurring-transactions-list-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('recurring-transactions-list')?.style.removeProperty('display');
-    }, 200);
+    Skeleton.hideSection('#filter-group-skeleton', () => {}, '#filter-group');
+    Skeleton.hideSection('#transactions-tabs-skeleton', () => {}, '#transactions-tabs');
+    Skeleton.hideSection('#recurring-header-skeleton', () => {}, '#recurring-header');
+    Skeleton.hideSection('#mobile-transactions-list-skeleton', () => {}, '#mobile-transactions-list');
+    Skeleton.hideSection('#recurring-transactions-list-skeleton', () => {
+      Skeleton.unregisterSection();
+    }, '#recurring-transactions-list');
   }
 
   // ===========================================
   // Initial Render
   // ===========================================
+  Skeleton.registerSection();
   renderTransactions();
   renderRecurringTransactions();
 

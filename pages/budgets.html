@@ -21,10 +21,75 @@
       </div>
       <h1 class="page-title">Budgets</h1>
       <button class="header-action" id="add-budget-btn">+ Add</button>
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Expand sidebar" title="Expand sidebar"><i data-lucide="chevron-right"></i></button>
     </div>
   </header>
-  <div id="sidebar-container"></div>
-  <button class="fab" id="add-budget-btn" aria-label="Add budget"><i data-lucide="plus"></i></button>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-chart">
+        <i data-lucide="trending-up" class="logo-icon-main"></i>
+        <i data-lucide="bar-chart-2" class="logo-icon-small"></i>
+      </div>
+      <span class="logo-text">LAGO</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li class="nav-section">
+        <span>OVERVIEW</span>
+      </li>
+      <li>
+        <a href="dashboard.html">
+          <i data-lucide="layout-dashboard" class="nav-icon"></i>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>FINANCIAL MANAGEMENT</span>
+      </li>
+      <li>
+        <a href="transactions.html">
+          <i data-lucide="receipt-text" class="nav-icon"></i>
+          <span class="nav-label">Transactions</span>
+        </a>
+      </li>
+      <li>
+        <a href="budgets.html">
+          <i data-lucide="bar-chart-2" class="nav-icon"></i>
+          <span class="nav-label">Budgets</span>
+        </a>
+      </li>
+      <li>
+        <a href="categories.html">
+          <i data-lucide="tags" class="nav-icon"></i>
+          <span class="nav-label">Categories</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>ANALYSIS</span>
+      </li>
+      <li>
+        <a href="reports.html">
+          <i data-lucide="file-bar-chart" class="nav-icon"></i>
+          <span class="nav-label">Reports</span>
+        </a>
+      </li>
+      <li class="nav-section">
+        <span>PREFERENCES</span>
+      </li>
+      <li>
+        <a href="settings.html">
+          <i data-lucide="settings" class="nav-icon"></i>
+          <span class="nav-label">Settings</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <div class="fab-dropdown" id="fab-dropdown">
+    <button class="fab" id="add-budget-btn" aria-label="Add budget" aria-haspopup="true" aria-expanded="false"><i data-lucide="plus"></i></button>
+    <div class="fab-dropdown-menu" id="fab-dropdown-menu" role="menu" hidden>
+      <button type="button" class="fab-dropdown-item" data-action="add-budget" role="menuitem">Add Budget</button>
+    </div>
+  </div>
   <main>
     <section class="budgets-overview">
       <div class="section-header skeleton" id="budgets-overview-header-skeleton">
@@ -74,9 +139,9 @@
         <h2>Your Budgets</h2>
       </div>
       <div class="budget-cards skeleton" id="budget-cards-skeleton">
-        <div class="skeleton-budget-card"></div>
-        <div class="skeleton-budget-card"></div>
-        <div class="skeleton-budget-card"></div>
+        <div class="skeleton-budget-card skeleton-item"></div>
+        <div class="skeleton-budget-card skeleton-item"></div>
+        <div class="skeleton-budget-card skeleton-item"></div>
       </div>
       <div class="budget-cards" id="budget-cards" style="display: none;">
         <p class="empty-state">No budgets created yet. Click "+ Add" to create your first budget.</p>
@@ -123,8 +188,8 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
-  <script src="../js/app.js"></script>
+  <script type="module" src="../js/app.js"></script>
   <script src="../js/fab.js"></script>
-  <script src="../js/budgets.js"></script>
+  <script type="module" src="../js/budgets.js"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
 // Dashboard functionality
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on dashboard page
   if (!document.getElementById('total-income')) return;
@@ -344,7 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial render
   renderDashboard();
-  hideSkeletons();
+  Skeleton.hideSection('#combined-stats-skeleton', () => {}, '#combined-stats');
+  Skeleton.hideSection('#expense-chart-container-skeleton', () => {}, '#expense-chart-container');
+  Skeleton.hideSection('#income-expense-chart-container-skeleton', () => {}, '#income-expense-chart-container');
+  Skeleton.hideSection('#recent-transactions-skeleton', () => {
+    Skeleton.unregisterSection();
+  }, '#recent-transactions');
 
   // Listen for storage changes
   window.addEventListener('storage', renderDashboard);

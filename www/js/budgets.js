@@ -1,4 +1,6 @@
 // Budgets page functionality
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on budgets page
   if (!document.getElementById('budget-cards')) return;
@@ -113,6 +115,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Lucide icons for dynamically added content
     Utils.initLucide();
+
+    // Apply stagger animation to budget skeleton items
+    Skeleton.stagger('#budget-cards-skeleton');
   }
 
   function isWithinPeriod(dateStr, period) {
@@ -199,8 +204,98 @@ document.addEventListener('DOMContentLoaded', () => {
     window.dispatchEvent(new CustomEvent('lago-data-changed'));
   }
 
+  // FAB Dropdown handling (mobile & tablet)
+  const fabDropdown = document.getElementById('fab-dropdown');
+  const fabDropdownMenu = document.getElementById('fab-dropdown-menu');
+  const fabBtn = fabDropdown?.querySelector('.fab');
+
+  function closeFabDropdown() {
+    if (fabDropdown) {
+      fabDropdown.setAttribute('aria-expanded', 'false');
+      fabDropdownMenu.hidden = true;
+    }
+  }
+
+  function openFabDropdown() {
+    if (!fabDropdown || !fabBtn) return;
+
+    fabDropdown.setAttribute('aria-expanded', 'true');
+    fabDropdownMenu.hidden = false;
+
+    // Force layout to measure menu
+    const menuRect = fabDropdownMenu.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const menuWidth = menuRect.width || 120;
+    const menuHeight = menuRect.height || 120;
+
+    const containerRect = fabDropdown.getBoundingClientRect();
+
+    const spaceLeft = containerRect.left;
+    const spaceRight = viewportWidth - containerRect.right;
+    const spaceTop = containerRect.top;
+    const spaceBottom = viewportHeight - containerRect.bottom;
+
+    const openLeft = spaceLeft >= spaceRight && spaceLeft >= menuWidth + 16;
+    const openRight = spaceRight >= menuWidth + 16;
+    const useLeft = openLeft || !openRight;
+
+    const openUp = spaceTop >= spaceBottom && spaceTop >= menuHeight + 16;
+    const openDown = spaceBottom >= menuHeight + 16;
+    const useTop = openUp || !openDown;
+
+    if (useLeft) {
+      fabDropdown.removeAttribute('data-side');
+    } else {
+      fabDropdown.setAttribute('data-side', 'left');
+    }
+
+    if (useTop) {
+      fabDropdown.removeAttribute('data-position');
+    } else {
+      fabDropdown.setAttribute('data-position', 'top');
+    }
+  }
+
+  function toggleFabDropdown() {
+    const isExpanded = fabDropdown.getAttribute('aria-expanded') === 'true';
+    if (isExpanded) {
+      closeFabDropdown();
+    } else {
+      openFabDropdown();
+    }
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (fabDropdown && !fabDropdown.contains(e.target)) {
+      closeFabDropdown();
+    }
+  });
+
+  // Handle dropdown item clicks
+  fabDropdownMenu?.addEventListener('click', (e) => {
+    const item = e.target.closest('.fab-dropdown-item');
+    if (!item) return;
+
+    const action = item.dataset.action;
+    closeFabDropdown();
+
+    if (action === 'add-budget') {
+      openModal();
+    }
+  });
+
   // Event listeners
-  addBudgetBtn.addEventListener('click', () => openModal());
+  // On mobile/tablet, FAB toggles dropdown; on desktop, header button opens modal directly
+  addBudgetBtn.addEventListener('click', (e) => {
+    const isMobileOrTablet = window.innerWidth <= 64 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (isMobileOrTablet && fabDropdown) {
+      toggleFabDropdown();
+    } else {
+      openModal();
+    }
+  });
 
   modalClose.addEventListener('click', closeModal);
   cancelBtn.addEventListener('click', closeModal);
@@ -283,20 +378,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Skeleton Loading
   function hideSkeletons() {
-    // Small delay for smooth transition (min 200ms visible)
-    setTimeout(() => {
-      document.getElementById('budgets-overview-header-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('budgets-overview-header')?.style.removeProperty('display');
-      document.getElementById('budget-overview-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('budget-overview')?.style.removeProperty('display');
-      document.getElementById('budgets-list-header-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('budgets-list-header')?.style.removeProperty('display');
-      document.getElementById('budget-cards-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('budget-cards')?.style.removeProperty('display');
-    }, 200);
+    Skeleton.hideSection('#budgets-overview-header-skeleton', () => {}, '#budgets-overview-header');
+    Skeleton.hideSection('#budget-overview-skeleton', () => {}, '#budget-overview');
+    Skeleton.hideSection('#budgets-list-header-skeleton', () => {}, '#budgets-list-header');
+    Skeleton.hideSection('#budget-cards-skeleton', () => {
+      Skeleton.unregisterSection();
+    }, '#budget-cards');
   }
 
   // Initial render
+  Skeleton.registerSection();
   renderBudgets();
   hideSkeletons();
 });

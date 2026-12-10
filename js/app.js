@@ -1,3 +1,5 @@
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener("DOMContentLoaded", () => {
   // Initialize Lucide icons for static HTML elements (menu button, modal close buttons, etc.)
   Utils.initLucide();
@@ -18,62 +20,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Determine correct path to components based on current page location
+  // Initialize sidebar (now inline in HTML, no fetch needed)
+  initSidebar();
+
+  // Load bottom navigation component (mobile only)
   const isInPagesDir = window.location.pathname.includes("/pages/");
   const componentsPath = isInPagesDir ? "../components/" : "components/";
 
-  // Load sidebar component (desktop only)
-  const sidebarContainer = document.getElementById("sidebar-container");
-  if (sidebarContainer) {
-    fetch(componentsPath + "sidebar.txt")
-      .then((response) => response.text())
-      .then((html) => {
-        sidebarContainer.innerHTML = html;
-
-        const sidebar = document.getElementById("sidebar");
-        const overlay = document.getElementById("sidebar-overlay");
-        const menuBtn = document.getElementById("menu-btn");
-
-        function openSidebar() {
-          sidebar.classList.add("active");
-          overlay.classList.add("active");
-        }
-
-        function closeSidebar() {
-          sidebar.classList.remove("active");
-          overlay.classList.remove("active");
-        }
-
-        if (menuBtn && sidebar && overlay) {
-          menuBtn.addEventListener("click", openSidebar);
-          overlay.addEventListener("click", closeSidebar);
-
-          // Close sidebar when clicking a nav link on mobile
-          sidebar.querySelectorAll("a").forEach((link) => {
-            link.addEventListener("click", () => {
-              if (window.innerWidth < 768) {
-                closeSidebar();
-              }
-            });
-          });
-
-          // Handle resize - close sidebar if window becomes desktop size
-          window.addEventListener("resize", () => {
-            if (window.innerWidth >= 768) {
-              closeSidebar();
-            }
-          });
-
-          // Set active nav link based on current page
-          setActiveNavLink();
-
-          // Initialize Lucide icons for sidebar
-          Utils.initLucide();
-        }
-      });
-  }
-
-  // Load bottom navigation component (mobile only)
   const bottomNavContainer = document.createElement("div");
   bottomNavContainer.id = "bottom-nav-container";
   document.body.appendChild(bottomNavContainer);
@@ -91,8 +44,102 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Initialize Lucide icons for bottom nav
       Utils.initLucide();
+
+      // Hide skeleton loaders on index page
+      Skeleton.hideAll();
     });
 });
+
+function initSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  const menuBtn = document.getElementById("menu-btn");
+  const sidebarToggle = document.getElementById("sidebar-toggle");
+
+  if (!sidebar || !overlay || !menuBtn) return;
+
+  function openSidebar() {
+    sidebar.classList.add("active");
+    overlay.classList.add("active");
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove("active");
+    overlay.classList.remove("active");
+  }
+
+  menuBtn.addEventListener("click", openSidebar);
+  overlay.addEventListener("click", closeSidebar);
+
+  // Close sidebar when clicking a nav link on mobile
+  // On tablet: keep sidebar state (open stays open, closed stays closed)
+  sidebar.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth < 768) {
+        closeSidebar();
+      }
+      // Tablet: do nothing - preserve expanded/collapsed state
+    });
+  });
+
+  // Tablet sidebar toggle
+  if (sidebarToggle) {
+    // Restore sidebar state from localStorage on tablet
+    const isTabletInit = window.innerWidth >= 768 && window.innerWidth <= 1024;
+    if (isTabletInit) {
+      const savedExpanded = localStorage.getItem("lago_sidebar_expanded") === "true";
+      sidebar.classList.toggle("expanded", savedExpanded);
+      document.body.classList.toggle("sidebar-expanded", savedExpanded);
+      sidebarToggle.setAttribute("aria-label", savedExpanded ? "Collapse sidebar" : "Expand sidebar");
+      sidebarToggle.setAttribute("title", savedExpanded ? "Collapse sidebar" : "Expand sidebar");
+    }
+
+    sidebarToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isTablet = window.innerWidth >= 768 && window.innerWidth <= 1024;
+      if (isTablet) {
+        const expanded = sidebar.classList.toggle("expanded");
+        document.body.classList.toggle("sidebar-expanded", expanded);
+        sidebarToggle.setAttribute("aria-label", expanded ? "Collapse sidebar" : "Expand sidebar");
+        sidebarToggle.setAttribute("title", expanded ? "Collapse sidebar" : "Expand sidebar");
+        localStorage.setItem("lago_sidebar_expanded", expanded);
+        // CSS handles icon rotation via transform
+      }
+    });
+  }
+
+  // Handle resize - manage sidebar state across breakpoints
+  function handleResize() {
+    const width = window.innerWidth;
+    if (width < 768) {
+      // Mobile: sidebar is drawer, close if open
+      closeSidebar();
+      sidebar.classList.remove("collapsed");
+      sidebar.classList.remove("expanded");
+      document.body.classList.remove("sidebar-expanded");
+    } else if (width >= 768 && width <= 1024) {
+      // Tablet: collapsed sidebar (icons only) - CSS handles via :not(.expanded)
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    } else {
+      // Desktop: full sidebar
+      sidebar.classList.remove("collapsed");
+      sidebar.classList.remove("expanded");
+      document.body.classList.remove("sidebar-expanded");
+      closeSidebar();
+    }
+  }
+
+  window.addEventListener("resize", handleResize);
+  // Initial check
+  handleResize();
+
+  // Set active nav link based on current page
+  setActiveNavLink();
+
+  // Initialize Lucide icons for sidebar
+  Utils.initLucide();
+}
 
 function setActiveNavLink() {
   const sidebar = document.getElementById("sidebar");
@@ -153,12 +200,14 @@ function initBottomNavMore() {
     moreMenu.classList.add("active");
     overlay.classList.add("active");
     moreBtn.setAttribute("aria-expanded", "true");
+    document.dispatchEvent(new CustomEvent("lago-more-menu-open"));
   }
 
   function closeMoreMenu() {
     moreMenu.classList.remove("active");
     overlay.classList.remove("active");
     moreBtn.setAttribute("aria-expanded", "false");
+    document.dispatchEvent(new CustomEvent("lago-more-menu-close"));
   }
 
   moreBtn.addEventListener("click", (e) => {
@@ -176,16 +225,14 @@ function initBottomNavMore() {
     link.addEventListener("click", closeMoreMenu);
   });
 
-  // Close on escape key
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && moreMenu.classList.contains("active")) {
       closeMoreMenu();
     }
   });
 
-  // Close on resize to desktop
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 48 * 16) { // 48rem = 768px
+    if (window.innerWidth > 48 * 16) {
       closeMoreMenu();
     }
   });

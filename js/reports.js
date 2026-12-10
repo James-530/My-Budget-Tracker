@@ -1,4 +1,6 @@
 // Reports page functionality
+import { Skeleton } from './utils/skeleton.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   // Check if we're on reports page
   if (!document.getElementById('report-income')) return;
@@ -138,6 +140,10 @@ document.addEventListener('DOMContentLoaded', () => {
       options: {
         responsive: true,
         maintainAspectRatio: true,
+        animation: {
+          duration: 600,
+          easing: 'easeOutQuart'
+        },
         plugins: {
           legend: {
             position: 'bottom',
@@ -226,6 +232,10 @@ document.addEventListener('DOMContentLoaded', () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: {
+          duration: 600,
+          easing: 'easeOutQuart'
+        },
         interaction: {
           mode: 'index',
           intersect: false
@@ -410,6 +420,89 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modal) modal.classList.remove('active');
   }
 
+  // FAB Dropdown handling (mobile & tablet)
+  const fabDropdown = document.getElementById('fab-dropdown');
+  const fabDropdownMenu = document.getElementById('fab-dropdown-menu');
+  const fabBtn = fabDropdown?.querySelector('.fab');
+
+  function closeFabDropdown() {
+    if (fabDropdown) {
+      fabDropdown.setAttribute('aria-expanded', 'false');
+      fabDropdownMenu.hidden = true;
+    }
+  }
+
+  function openFabDropdown() {
+    if (!fabDropdown || !fabBtn) return;
+
+    fabDropdown.setAttribute('aria-expanded', 'true');
+    fabDropdownMenu.hidden = false;
+
+    // Force layout to measure menu
+    const menuRect = fabDropdownMenu.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const menuWidth = menuRect.width || 120;
+    const menuHeight = menuRect.height || 120;
+
+    const containerRect = fabDropdown.getBoundingClientRect();
+
+    const spaceLeft = containerRect.left;
+    const spaceRight = viewportWidth - containerRect.right;
+    const spaceTop = containerRect.top;
+    const spaceBottom = viewportHeight - containerRect.bottom;
+
+    const openLeft = spaceLeft >= spaceRight && spaceLeft >= menuWidth + 16;
+    const openRight = spaceRight >= menuWidth + 16;
+    const useLeft = openLeft || !openRight;
+
+    const openUp = spaceTop >= spaceBottom && spaceTop >= menuHeight + 16;
+    const openDown = spaceBottom >= menuHeight + 16;
+    const useTop = openUp || !openDown;
+
+    if (useLeft) {
+      fabDropdown.removeAttribute('data-side');
+    } else {
+      fabDropdown.setAttribute('data-side', 'left');
+    }
+
+    if (useTop) {
+      fabDropdown.removeAttribute('data-position');
+    } else {
+      fabDropdown.setAttribute('data-position', 'top');
+    }
+  }
+
+  function toggleFabDropdown() {
+    const isExpanded = fabDropdown.getAttribute('aria-expanded') === 'true';
+    if (isExpanded) {
+      closeFabDropdown();
+    } else {
+      openFabDropdown();
+    }
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (fabDropdown && !fabDropdown.contains(e.target)) {
+      closeFabDropdown();
+    }
+  });
+
+  // Handle dropdown item clicks
+  fabDropdownMenu?.addEventListener('click', (e) => {
+    const item = e.target.closest('.fab-dropdown-item');
+    if (!item) return;
+
+    const action = item.dataset.action;
+    closeFabDropdown();
+
+    if (action === 'add-transaction') {
+      // Navigate to transactions page
+      window.location.href = 'transactions.html';
+    }
+  });
+
   // Event listeners
   reportPeriod.addEventListener('change', () => {
     customDateRange.hidden = reportPeriod.value !== 'custom';
@@ -434,24 +527,14 @@ document.addEventListener('DOMContentLoaded', () => {
   startDate.addEventListener('change', onCustomDateChange);
   endDate.addEventListener('change', onCustomDateChange);
 
-  // Skeleton Loading
-  function hideSkeletons() {
-    // Small delay for smooth transition (min 200ms visible)
-    setTimeout(() => {
-      document.getElementById('reports-controls-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('reports-controls')?.style.removeProperty('display');
-      document.getElementById('report-stats-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('report-stats')?.style.removeProperty('display');
-      document.getElementById('report-chart-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('report-chart')?.style.removeProperty('display');
-      document.getElementById('report-breakdown-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('report-breakdown')?.style.removeProperty('display');
-      document.getElementById('report-trend-skeleton')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('report-trend')?.style.removeProperty('display');
-    }, 200);
-  }
-
   // Initial render
+  Skeleton.registerSection();
   renderReports();
-  hideSkeletons();
+  Skeleton.hideSection('#reports-controls-skeleton', () => {}, '#reports-controls');
+  Skeleton.hideSection('#report-stats-skeleton', () => {}, '#report-stats');
+  Skeleton.hideSection('#report-chart-skeleton', () => {}, '#report-chart');
+  Skeleton.hideSection('#report-breakdown-skeleton', () => {}, '#report-breakdown');
+  Skeleton.hideSection('#report-trend-skeleton', () => {
+    Skeleton.unregisterSection();
+  }, '#report-trend');
 });

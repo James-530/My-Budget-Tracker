@@ -20,11 +20,11 @@
   display: flex;
   gap: var(--space-3);
   flex-wrap: wrap;
-  align-items: stretch;
+  align-items: center;
   margin-bottom: var(--space-6);
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .filter-group {
     flex-direction: column;
     gap: var(--space-3);
@@ -44,9 +44,10 @@
   min-height: 2.75rem;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .filter-group select,
-  .filter-group input {
+  .filter-group input,
+  .filter-group .search-autocomplete {
     width: 100%;
     box-sizing: border-box;
   }
@@ -54,8 +55,16 @@
 
 .filter-group select {
   appearance: none;
-  padding-right: 2.75rem;
+  padding-right: 2.5rem;
   cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23E8EBF0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+}
+
+[data-theme="light"] .filter-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230F172A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
 .filter-group select:focus,
@@ -81,21 +90,15 @@
 
 /* Search input */
 .search-input {
-  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
   min-width: 0;
-}
-
-@media (max-width: 48rem) {
-  .search-input {
-    width: 100%;
-    box-sizing: border-box;
-  }
 }
 
 /* Search Autocomplete */
 .search-autocomplete {
   position: relative;
-  flex: 1;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
@@ -195,7 +198,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .date-range-group {
     width: 100%;
     flex-wrap: wrap;
@@ -216,7 +219,7 @@
   display: none;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .filter-group .btn-sm {
     width: 100%;
     justify-content: center;
@@ -332,7 +335,7 @@
 .recurring-transactions-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .recurring-item {
@@ -384,7 +387,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
 .recurring-item-description {
@@ -406,7 +409,7 @@
 .recurring-item-meta {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   flex-wrap: wrap;
   font-size: var(--text-sm);
   color: var(--muted-text);
@@ -682,4 +685,56 @@
 .btn-sm {
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-xs);
+}
+
+/* Desktop header add-button dropdown */
+.header-dropdown {
+  display: contents;
+}
+
+.header-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  min-width: 14rem;
+  background: var(--secondary-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) 0;
+  box-shadow: var(--shadow-lg);
+  z-index: 101;
+}
+
+.header-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  min-height: 3rem;
+  background: none;
+  border: none;
+  font-size: var(--text-sm);
+  color: var(--primary-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.header-dropdown-item:hover,
+.header-dropdown-item:focus-visible {
+  background-color: var(--hover);
+  color: var(--accent);
+}
+
+@media (min-width: 64rem) {
+  .header-dropdown {
+    display: block;
+    position: relative;
+  }
+
+  .header-dropdown[aria-expanded="true"] .header-dropdown-menu {
+    display: block;
+    animation: slideUp 0.15s ease;
+  }
 }
